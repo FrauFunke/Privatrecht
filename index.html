@@ -41,6 +41,7 @@ button{font:inherit;cursor:pointer}
 .navmod.open .navsub{display:block}
 .navlink{all:unset;box-sizing:border-box;display:flex;gap:8px;align-items:center;width:100%;padding:6px 10px;border-radius:8px;cursor:pointer;color:#c3d6e4;font-size:.86rem}
 .navlink.cur{color:#fff;background:rgba(45,212,191,.16)}
+.navpart{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#7fc4b8;font-weight:700;padding:8px 10px 2px}
 .navlink.exk-nav{padding-left:28px}
 .exk-s{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#f2c46d;font-weight:700}
 .exk{display:inline-block;font-family:"Plus Jakarta Sans",sans-serif;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;background:var(--s4bg);color:var(--amber);border:1.5px solid var(--amber);border-radius:8px;padding:3px 10px;margin-right:12px;vertical-align:middle}
@@ -903,8 +904,784 @@ W['m1-qa-kv']={type:'ext',title:'Zustandekommen von Kaufverträgen',n:24,url:QA+
 W['m1-qa-quick']={type:'ext',title:'Quick-Exam (10 Zufallsfragen)',n:10,url:QA+'/quick-exam',text:'Zehn zufällige Fragen aus dem ganzen Kurs. Hinweis: Es können auch Fragen zu Stellvertretung und Anfechtung dabei sein – diese Themen folgen erst in LS 2. Überspringe sie gern oder nimm sie als Vorschau.'};
 /* für LS 2 vorgemerkt: Stellvertretung QA+'/quiz/46380', Anfechtung QA+'/quiz/46382' */
 /* ---------- Modulliste (Freigabe durch Lehrkraft) ---------- */
-const MODULES=[M0,M1,
-{id:'m2',short:'LS 2 · Lena muss schweigen',title:'Lernsituation 2 · „Lena muss schweigen“',released:false,teaser:'Stellvertretung und Anfechtung von Willenserklärungen'},
+
+/* ================= INHALTE: MODUL 2 – LS 2 „Lena muss schweigen“ (Teil A, 1) ================= */
+/* Hilfsfunktion: Lösungsskizze als Baum. Eintrag = 'Text' oder ['Text',[Kinder]] */
+function TRf(t){t=t.replace(/\(\+\)/g,'<span class="ok">(+)</span>').replace(/\(–\)/g,'<span class="no">(–)</span>');
+  if(/^TE:|^Einigung|^KV |^Ergebnis:|^Zwischenergebnis/.test(t))t='<span class="te">'+t+'</span>';return t;}
+function TRu(a){return '<ul>'+a.map(x=>'<li>'+(Array.isArray(x)?TRf(x[0])+TRu(x[1]):TRf(x))+'</li>').join('')+'</ul>';}
+function TR(a){return '<div class="tree">'+TRu(a)+'</div>';}
+
+/* Stellvertretung kleinschrittig (Schema nach Lydia) – wiederverwendbar */
+function SV(who,vert,detail){detail=detail||{};return [`Stellvertretung durch ${who} für ${vert} (§ 164 I 1 BGB)`,[
+ `1 Generelle Zulässigkeit ${detail.z||'(+)'}`,
+ `2 WE des Vertreters ${detail.we||'(+)'}`,
+ ['3 Abgabe im fremden Namen (Offenkundigkeitsprinzip)',[`ausdrücklich ${detail.au||'(–)'}`,`aus den Umständen ersichtlich ${detail.um||'(+)'}`]],
+ detail.stop?['4 Vertretungsmacht des Vertreters (–)',[['a Vollmacht erteilt',[`gesetzliche Vollmacht ${detail.ge||'(–)'}`,`rechtsgeschäftliche Vollmacht ${detail.rg}`]]]]:['4 Vertretungsmacht des Vertreters',[
+   ['a Vollmacht erteilt',[`gesetzliche Vollmacht ${detail.ge||'(–)'}`,`rechtsgeschäftliche Vollmacht ${detail.rg||'(+) Innenvollmacht, § 167 I Alt. 1'}`]],
+   `b Vollmacht nicht nichtig (§ 142) ${detail.b||'(+)'}`,
+   `c Vollmacht nicht erloschen (§§ 168, 170) ${detail.c||'(+)'}`,
+   `d Umfang der Vollmacht (§§ 133, 157) ${detail.d||'(+)'}`,
+   `e Einschränkung der Vertretungsmacht (§ 181) ${detail.e||'(–)'}`]],
+ detail.stop?'TE: wirksame Stellvertretung (–) – Vertreter ohne Vertretungsmacht':'TE: wirksame Stellvertretung (+)']];}
+
+const M2={id:'m2',short:'LS 2 · Lena muss schweigen',icon:'🎛️',title:'Lernsituation 2 · „Lena muss schweigen“',released:true,
+teaser:'Stellvertretung, Anfechtung und Schadensersatz nach § 122 BGB – mit Gruppenarbeit und Vertreter ohne Vertretungsmacht',
+sections:[
+{id:'m2-s1',part:'Teil A · Primäranspruch',title:'Der Auftrag: Sachverhalt erfassen',html:`
+<div class="grid2" style="align-items:start">
+<div><p class="lead">Du bist wieder Sachbearbeiterin bzw. Sachbearbeiter im <b>Fachdienst Recht der Stadt Neustadt</b>. Diesmal kommt ein Vorgang aus dem <b>Fachdienst Kultur</b>: Für ein Konzert in der Stadthalle wurde das falsche Mischpult bestellt – und der Händler besteht auf dem Vertrag.</p>
+<table class="t"><tr><th>Deine Rolle</th><td>SB im FD Recht</td></tr><tr><th>Kundin</th><td>Frau Carl, Leiterin FD Kultur (FDL)</td></tr><tr><th>Vertragspartner</th><td>Musikhaus Hurtig GmbH, Geschäftsführer Egon Hurtig</td></tr><tr><th>Arbeitsprodukte</th><td>① Lösungsskizze<br>② Gutachten<br>③ Vermerk an den FD Kultur</td></tr></table>
+<div class="box achtung"><span class="bt">Bearbeitungshinweise</span>Gemäß Dienstanweisung des Bürgermeisters ist die FDL Carl berechtigt, Verträge bis zu einem Volumen von 10.000,00 € zu unterschreiben.<br>Die Stellvertretung auf Seiten der Musikhaus Hurtig GmbH kann als gegeben angenommen werden.</div>
+<div class="card" style="display:flex;gap:14px;align-items:center;padding:14px 18px"><div style="font-size:1.8rem">📄</div><div style="flex:1"><b>Fallmaterial zum Herunterladen</b><div class="mini">Deckblatt, Vermerk und Schriftverkehr (PDF)</div></div><a class="btn teal" style="text-decoration:none;white-space:nowrap" href="material/LS2_Lena_muss_schweigen.pdf" target="_blank" rel="noopener">PDF öffnen ↗</a></div></div>
+<div class="doc"><div class="hd"><span>FD Kultur · AZ: xyz</span><span>13.06.20..</span></div>
+<b>Kauf eines Mischpultes bei der Firma Hurtig</b><br><br><b>1) Vermerk</b><br>
+Lena soll am 25.06.20.. ein Konzert in der ausverkauften Stadthalle der Stadt Neustadt geben. Am 23.05.20.. wurde bei einer Routineüberprüfung der Stadthallentechnik festgestellt, dass das Mischpult nicht mehr funktioniert. Eine Reparatur ist weder technisch möglich noch wirtschaftlich sinnvoll. Eine außerplanmäßige Bewilligung für die Neubeschaffung in Höhe von 8.000 € wurde am 27.05.20.. durch den Bürgermeister erteilt.<br><br>
+Nach Durchsicht der Fachkataloge hat sich der Technische Dienst für das professionelle Mischpult <b>Roland XCV345</b> entschieden. Am 31.05.20.. habe ich an drei Firmen eine Anfrage geschrieben. Das Angebot der Firma Musikhaus Hurtig war das günstigste. Deshalb habe ich am 05.06.20.. bei der Firma Hurtig bestellt.<br><br>
+Als ich am 10.06.20.. dem zuständigen Techniker die Auftragsbestätigung zeigte, stellte dieser entgeistert fest, dass es sich bei der bestellten Anlage um den für den Laiengebrauch geeigneten Typ <b>Roland XCV245</b> handelt. Ich hatte mich bei der Abfassung der Bestellung vertippt.<br><br>
+Noch am 10.06.20.. habe ich Herrn Hurtig angerufen, um ihn über mein Missgeschick zu informieren. Ich habe erklärt, dass ich das bestellte Mischpult nicht gebrauchen könne und es deshalb nicht mehr haben wolle.<br><br>
+Herr Hurtig steht auf dem Standpunkt, dass gekauft eben gekauft sei und er auf Abnahme und Bezahlung bestehe. Er sei wegen meiner Bestellung extra zu seinem Großhändler nach Kassel gefahren, um das Mischpult zügig liefern zu können. Die Fahrtkosten hätten bestimmt 120 € betragen. Die wolle er auf jeden Fall ersetzt haben.<br><br>
+Muss ich das bestellte Mischpult annehmen und bezahlen? Was ist mit den 120 €? Was wird aus unserem Konzert?<br><br><i>Carl (FDL)</i><br><br><b>2)</b> FD Recht mit der Bitte um Klärung. <b>3)</b> Wvl. am …</div></div>
+<h2>Der Schriftverkehr in Kürze</h2>
+<div class="grid4">
+<div class="card" style="margin:0"><span class="tag">31.05.</span><br><b>Anfrage der Stadt</b><div class="mini">„Bitte schicken Sie uns ein Angebot für das in Ihrem Katalog beschriebene Mischpult Roland XCV345.“</div></div>
+<div class="card" style="margin:0"><span class="tag">02.06.</span><br><b>Angebot Hurtig</b><div class="mini">Roland XCV345: 7.500 € · Roland XCV245: 4.000 € (netto), Rabatt 20 %, Lieferung frei Verwendungsstelle</div></div>
+<div class="card" style="margin:0"><span class="tag">05.06.</span><br><b>Bestellung der Stadt</b><div class="mini">„Zu den Bedingungen Ihres Angebotes vom 02.06. bestellen wir: 1 Mischpult Roland XCV245“ – i. A. Carl</div></div>
+<div class="card" style="margin:0"><span class="tag">09.06.</span><br><b>Auftragsbestätigung</b><div class="mini">Hurtig bestätigt 1 Mischpult Roland XCV245 zu den Bedingungen des Angebotes.</div></div></div>
+<h2>Schritt 1: Chronologie erstellen</h2>
+<p><b>Erstelle zuerst selbst eine Chronologie</b> (Datum – Ereignis) und vergleiche dann mit der Lösung.</p>
+<details class="card reveal"><summary><b>✓ Lösung<span class="sh"> anzeigen</span></b> <span class="mini">(erst nach deiner eigenen Chronologie öffnen)</span></summary>
+<div class="tl">
+<div class="ev"><div class="d">23.05.</div>Defektes Mischpult festgestellt.</div>
+<div class="ev"><div class="d">27.05.</div>Außerplanmäßige Bewilligung von 8.000 € durch den Bürgermeister.</div>
+<div class="ev"><div class="d">31.05.</div>Anfrage der Stadt an drei Firmen nach dem Mischpult Roland XCV345.</div>
+<div class="ev"><div class="d">02.06.</div>Angebot der Musikhaus Hurtig GmbH über zwei Mischpulte (XCV345 und XCV245).</div>
+<div class="ev"><div class="d">05.06.</div>Frau Carl bestellt – vertippt – das Mischpult Roland XCV245.</div>
+<div class="ev"><div class="d">09.06.</div>Auftragsbestätigung der Firma Hurtig über das XCV245.</div>
+<div class="ev"><div class="d">10.06.</div>Der Techniker bemerkt den Fehler. Frau Carl erklärt Herrn Hurtig am Telefon, sie wolle das Mischpult nicht mehr haben. Hurtig verlangt Abnahme, Zahlung und 120 € Fahrtkosten.</div>
+<div class="ev"><div class="d">13.06.</div>Vermerk an den FD Recht.</div>
+<div class="ev"><div class="d">25.06.</div>Konzert in der Stadthalle.</div></div></details>
+<h2>Schritt 2: W-Fragen und Arbeitsziel</h2>
+<p>Im Vermerk stecken drei Fragen. Sie führen zu <b>zwei Ansprüchen</b> – und eine davon ist gar keine Anspruchsfrage:</p>
+<table class="t"><tr><th>Frage im Vermerk</th><th>Was steckt rechtlich dahinter?</th><th>Wann?</th></tr>
+<tr><td>„Muss ich das Mischpult annehmen und bezahlen?“</td><td><b>Primäranspruch:</b> Anspruch der Firma Hurtig auf Abnahme und Kaufpreiszahlung (§ 433 II BGB)</td><td>Teil A – jetzt</td></tr>
+<tr><td>„Was ist mit den 120 €?“</td><td><b>Sekundäranspruch:</b> Anspruch der Firma Hurtig auf Ersatz der Fahrtkosten</td><td>Teil C – nach der Gruppenarbeit</td></tr>
+<tr><td>„Was wird aus unserem Konzert?“</td><td>keine Anspruchsfrage – eine praktische Frage, die du im Vermerk beantwortest</td><td>Teil C</td></tr></table>
+<div class="box info"><span class="bt">Arbeitsziel für Teil A</span>Wir prüfen zunächst <b>nur den Primäranspruch</b>. Der Obersatz bezieht sich deshalb ausschließlich auf § 433 II BGB.</div>
+<div class="w" data-w="m2-write-obersatz"></div>`},
+
+{id:'m2-s2',part:'Teil A · Primäranspruch',title:'Wiederholung: Der Anspruchsaufbau',html:`
+<p class="lead">In LS 1 ist der Anspruch schon an Stufe I gescheitert. Im Fall Lena geht es weiter: Der Anspruch entsteht – aber geht er wieder unter? Deshalb wiederholen wir den Anspruchsaufbau noch einmal genauer.</p>
+<div class="box achtung"><span class="bt">Achtung: nicht immer!</span>Im Zivilrecht wird häufig nach Ansprüchen gefragt – aber nicht immer. <b>Die Aufgabenstellung ist entscheidend:</b> Wird gefragt, ob jemand etwas <b>verlangen</b> kann, prüfst du einen Anspruch. Wird nach einem <b>Recht</b> gefragt oder danach, ob ein Vertrag entstanden ist, gibt es keine Anspruchsprüfung.</div>
+<table class="t"><tr><th style="width:50%">Anspruchsprüfung (Anspruchsaufbau I–III)</th><th>Keine Anspruchsprüfung</th></tr>
+<tr><td>„Hat H einen Anspruch auf Kaufpreiszahlung?“</td><td>„Ist ein Kaufvertrag entstanden?“</td></tr>
+<tr><td>„Hat K einen Anspruch auf Rückzahlung des Kaufpreises?“</td><td>„Kann die Stadt ihre Erklärung anfechten?“</td></tr>
+<tr><td>„Kann die Stadt Schadensersatz verlangen?“</td><td>„Kann der Käufer vom Vertrag zurücktreten oder den Kaufpreis mindern?“</td></tr></table>
+<h2>Woran erkenne ich eine Anspruchsgrundlage?</h2>
+<p>Der Begriff „Anspruch“ ist in <span class="norm">§ 194 I BGB</span> gesetzlich definiert: das Recht, von einem anderen ein Tun oder Unterlassen zu verlangen. Diese Norm <b>nennst du im Gutachten nicht</b> – aber du <b>berücksichtigst</b> sie: Eine Anspruchsgrundlage erkennst du daran, dass im Paragrafen ein <b>Appell</b> an jemanden steht („… ist verpflichtet …“, „… kann verlangen …“, „… ist zum Ersatz verpflichtet …“).</p>
+<div class="grid2"><div class="card" style="border-top:5px solid var(--green)"><b>Anspruchsgrundlagen (Beispiele)</b><p class="mini" style="margin-bottom:0"><span class="norm">§ 433 II</span> Kaufpreis · <span class="norm">§ 122 I</span> Schadensersatz nach Anfechtung · <span class="norm">§ 179</span> Haftung des Vertreters ohne Vertretungsmacht · <span class="norm">§ 823 I</span> Schadensersatz · <span class="norm">§ 985</span> Herausgabe · <span class="norm">§ 437 Nr. 1 und 3</span> Nacherfüllung, Schadensersatz</p></div>
+<div class="card" style="border-top:5px solid var(--red)"><b>Keine Anspruchsgrundlagen</b><p class="mini" style="margin-bottom:0"><span class="norm">§ 142 I</span> Anfechtung – ein <b>Recht</b>, kein Anspruch · <span class="norm">§ 437 Nr. 2</span> Rücktritt und Minderung – ebenfalls Rechte · <span class="norm">§ 164</span> Stellvertretung · <span class="norm">§ 145</span> Antrag</p></div></div>
+<h2>Die drei Stufen und die Einwendungen</h2>
+<div class="grid3">
+<div class="card" style="border-top:6px solid var(--s3);text-align:center"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56V30" stroke="#1f9d5c" stroke-width="4" stroke-linecap="round"/><path d="M32 36c-10 0-16-6-16-15 9 0 16 5 16 15zM32 30c0-10 7-16 17-16 0 10-7 16-17 16z" fill="#1f9d5c"/><path d="M14 56h36" stroke="#8a6a3c" stroke-width="4" stroke-linecap="round"/></svg>
+<h3 style="margin:.2em 0">I. Anspruch entstanden?</h3><p class="mini">Alle Voraussetzungen der Anspruchsgrundlage erfüllt? Keine <b>rechtshindernden</b> Einwendungen – sie verhindern, dass der Anspruch überhaupt entsteht.</p><p class="mini" style="margin:0">z. B. Geschäftsunfähigkeit (§§ 104 ff.), Formmangel (§ 125), Scheingeschäft (§ 117)</p></div>
+<div class="card" style="border-top:6px solid var(--amber);text-align:center"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="44" width="10" height="12" fill="#8a6a3c"/><path d="M10 44l2-3 3 3 2-3 3 3" fill="#c9a36a" stroke="#8a6a3c" stroke-width="1.2"/><rect x="18" y="47" width="26" height="6" rx="2" fill="#8a6a3c" transform="rotate(-4 18 50)"/><circle cx="50" cy="46" r="10" fill="#1f9d5c" opacity=".55"/><path d="M4 57h56" stroke="#8a6a3c" stroke-width="4" stroke-linecap="round"/><path d="M38 14l8 8M46 14l-8 8" stroke="#c27803" stroke-width="3.5" stroke-linecap="round"/></svg>
+<h3 style="margin:.2em 0">II. Anspruch nicht untergegangen?</h3><p class="mini">Der Anspruch war entstanden, wird aber wieder „gefällt“: <b>rechtsvernichtende</b> Einwendungen.</p><p class="mini" style="margin:0">z. B. <b>Anfechtung</b> (§ 142 I), Erfüllung (§ 362), Rücktritt</p></div>
+<div class="card" style="border-top:6px solid var(--blue);text-align:center"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="24" width="40" height="28" rx="3" fill="#eaf1fe" stroke="#2563eb" stroke-width="3"/><path d="M12 24l8-10h24l8 10" fill="none" stroke="#2563eb" stroke-width="3"/><circle cx="32" cy="38" r="7" fill="#1f9d5c" opacity=".5"/><path d="M26 38h12" stroke="#2563eb" stroke-width="2"/></svg>
+<h3 style="margin:.2em 0">III. Anspruch durchsetzbar?</h3><p class="mini">Der Anspruch besteht, ist aber „eingepackt“: <b>rechtshemmende</b> Einwendungen (Einreden).</p><p class="mini" style="margin:0">z. B. Verjährung (§ 214 I)</p></div></div>
+<div class="box merke"><span class="bt">Merke für LS 2</span>Die <b>Anfechtung</b> prüfst du unter <b>II. Anspruch nicht untergegangen?</b> Der Vertrag ist zunächst wirksam entstanden; erst die Anfechtung macht ihn nachträglich – rückwirkend – nichtig (§ 142 I BGB).</div>
+<div class="w" data-w="m2-sort-ag"></div>
+<div class="w" data-w="m2-sort-stufe"></div>`},
+
+{id:'m2-s3',part:'Teil A · Primäranspruch',title:'Stellvertretung (§§ 164 ff. BGB)',html:`
+<p class="lead">Eine Stadt kann nicht selbst sprechen oder unterschreiben – für sie handeln immer Menschen. Die Stellvertretung regelt, wann die Erklärung eines Menschen für und gegen einen anderen wirkt.</p>
+<div class="card"><svg viewBox="0 0 860 250" width="100%" role="img" aria-label="Dreieck der Stellvertretung" style="font-family:Plus Jakarta Sans,sans-serif"><defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6b7f90"/></marker></defs><g font-size="13">
+<rect x="330" y="10" width="200" height="56" rx="10" fill="#eaf1fe" stroke="#2563eb" stroke-width="2"/><text x="430" y="34" text-anchor="middle" font-weight="700" fill="#10273d">Vertreter</text><text x="430" y="53" text-anchor="middle" fill="#10273d">z. B. FDL Carl</text>
+<rect x="30" y="180" width="220" height="56" rx="10" fill="#e7f6ee" stroke="#1f9d5c" stroke-width="2"/><text x="140" y="204" text-anchor="middle" font-weight="700" fill="#10273d">Vertretener</text><text x="140" y="223" text-anchor="middle" fill="#10273d">z. B. Stadt Neustadt</text>
+<rect x="610" y="180" width="220" height="56" rx="10" fill="#fdf3e2" stroke="#c27803" stroke-width="2"/><text x="720" y="204" text-anchor="middle" font-weight="700" fill="#10273d">Vertragspartner</text><text x="720" y="223" text-anchor="middle" fill="#10273d">z. B. Musikhaus Hurtig</text>
+<line x1="200" y1="178" x2="345" y2="68" stroke="#1f9d5c" stroke-width="2" marker-end="url(#ah5)"/><text x="210" y="112" fill="#13703f" font-weight="700">Innenverhältnis:</text><text x="210" y="129" fill="#13703f">Vollmacht (§ 167)</text>
+<line x1="515" y1="68" x2="660" y2="178" stroke="#2563eb" stroke-width="2" marker-end="url(#ah5)"/><text x="600" y="112" fill="#2563eb" font-weight="700">eigene WE im</text><text x="600" y="129" fill="#2563eb">fremden Namen</text>
+<line x1="252" y1="208" x2="606" y2="208" stroke="#10273d" stroke-width="2.5" stroke-dasharray="7 5"/><text x="430" y="198" text-anchor="middle" fill="#10273d" font-weight="700">Vertrag wirkt unmittelbar zwischen diesen beiden</text><text x="430" y="236" text-anchor="middle" fill="#6b7f90">Außenverhältnis · § 164 I 1 BGB</text></g></svg></div>
+<h2>Die Überleitung im Gutachten</h2>
+<div class="box def"><span class="bt">So leitest du zur Stellvertretung über</span>„Eine Willenserklärung der N (= Vertretene) liegt nicht vor. Jedoch könnte die Willenserklärung der C (= mögliche Vertreterin) unmittelbar für und gegen die N wirken, gem. § 164 I S. 1 BGB. Hierzu müsste die C eine eigene Willenserklärung im fremden Namen abgegeben haben, die innerhalb der ihr zustehenden Vertretungsmacht liegt.“</div>
+<h2>Das Prüfschema – immer kleinschrittig!</h2>
+<table class="t"><tr><th style="width:42%">Prüfungspunkt</th><th>Worum geht es?</th></tr>
+<tr><td><b>1 Generelle Zulässigkeit</b></td><td>Stellvertretung ist bei jeder WE möglich – außer bei <b>höchstpersönlichen</b> Rechtsgeschäften, z. B. Eheschließung (§ 1311 BGB) oder Testament (§ 2064 BGB).</td></tr>
+<tr><td><b>2 WE des Vertreters</b></td><td>Der Vertreter gibt eine <b>eigene</b> WE ab, wenn er einen eigenen <b>Entscheidungsspielraum</b> hat. Wer nur eine fertige Erklärung überbringt, ist <b>Bote</b> – dann ist es die WE des Geschäftsherrn.</td></tr>
+<tr><td><b>3 Abgabe im fremden Namen</b> (Offenkundigkeitsprinzip, § 164 I 2 BGB)<br>• ausdrücklich<br>• aus den Umständen ersichtlich</td><td>Der Vertreter muss erkennbar machen, dass er für einen anderen handelt – ausdrücklich („im Namen der Stadt“) oder aus den Umständen (Briefkopf der Stadt, „i. A.“, Handeln am Schalter einer Behörde). Sonst ist er selbst gebunden.</td></tr>
+<tr><td><b>4 Vertretungsmacht des Vertreters</b></td><td>Die Befugnis, mit Wirkung für und gegen den Vertretenen zu handeln.</td></tr>
+<tr><td style="padding-left:24px">a Vollmacht erteilt<br><span class="mini">• gesetzliche Vollmacht (z. B. §§ 26, 1626, 1902 …)<br>• rechtsgeschäftliche Vollmacht (Innen-/Außenvollmacht, § 167 I Alt. 1/2)</span></td><td><b>Gesetzlich:</b> z. B. Eltern für ihr Kind, Vorstand eines Vereins, Bürgermeister für die Gemeinde (§ 86 I 2 NKomVG).<br><b>Rechtsgeschäftlich (Vollmacht, § 166 II 1):</b> erteilt gegenüber dem Vertreter (<b>Innenvollmacht</b>, § 167 I Alt. 1) oder gegenüber dem Vertragspartner (<b>Außenvollmacht</b>, § 167 I Alt. 2). In der Verwaltung: Dienstanweisung des Bürgermeisters.</td></tr>
+<tr><td style="padding-left:24px">b Vollmacht nicht nichtig (z. B. durch Anfechtung der Vollmachtserklärung, § 142)</td><td>Die Vollmachtserteilung ist selbst eine WE – sie darf nicht angefochten worden sein.</td></tr>
+<tr><td style="padding-left:24px">c Vollmacht nicht erloschen (§§ 168, 170)</td><td>z. B. durch Widerruf oder Ende des Dienstverhältnisses.</td></tr>
+<tr><td style="padding-left:24px">d Umfang der Vollmacht (§§ 133, 157)</td><td>Hat der Vertreter die Grenzen eingehalten? Im Fall: Verträge bis 10.000 €.</td></tr>
+<tr><td style="padding-left:24px">e Einschränkung der Vertretungsmacht (z. B. § 181)</td><td>Verbot des Insichgeschäfts: Der Vertreter darf grundsätzlich nicht mit sich selbst kontrahieren.</td></tr></table>
+<div class="box merke"><span class="bt">Drei Regeln für deine Prüfung</span>① <b>Nur auf Seiten der Stadt prüfen</b> – für sie arbeiten wir. Beim Vertragspartner kann die Stellvertretung angenommen werden (in Prüfungen steht das oft als Hinweis auf dem Deckblatt).<br>② <b>Dort prüfen, wo sie stattfindet:</b> Formuliert die Stadt den <b>Antrag</b>, prüfst du die Stellvertretung im Antrag. Formuliert sie die <b>Annahme</b>, prüfst du sie in der Annahme.<br>③ <b>Nur einmal prüfen:</b> Gibt dieselbe Person später eine weitere Erklärung ab (z. B. die Anfechtungserklärung), wird die Stellvertretung dort nicht noch einmal geprüft.</div>
+<div class="box info"><span class="bt">Rechtsfolge</span>Liegen alle Voraussetzungen vor, wirkt die Erklärung des Vertreters <b>unmittelbar für und gegen den Vertretenen</b> (§ 164 I 1 BGB). Der Vertreter selbst wird nicht Vertragspartner. Fehlt die Vertretungsmacht, gelten die §§ 177 ff. BGB – dazu mehr in Teil D.</div>
+<div class="w" data-w="m2-sort-sv"></div>
+<div class="w" data-w="m2-quiz-sv"></div>
+<div class="w" data-w="m2-qa-sv"></div>`},
+
+{id:'m2-s3x',part:'Teil A · Primäranspruch',exkurs:true,title:'Übungsfall: Die Studienreise',html:`
+<p class="lead">Ein Lehrer bucht für acht Kursteilnehmer einen Flug. Eine Teilnehmerin wird krank – wer muss das Ticket bezahlen? Hier übst du das Prüfschema der Stellvertretung an einem Fall ohne Stadt.</p>
+<div class="box achtung"><span class="bt">Optionale Übung</span>Diesen Fall bearbeitest du, wenn du die Stellvertretung zusätzlich üben möchtest.</div>
+<div class="card" style="display:flex;gap:14px;align-items:center;padding:14px 18px"><div style="font-size:1.8rem">📄</div><div style="flex:1"><b>Fall „Die Studienreise“</b><div class="mini">Telefonnotiz mit Sachverhalt (PDF, 1 Seite)</div></div><a class="btn teal" style="text-decoration:none;white-space:nowrap" href="material/LS2_Exkurs_Studienreise.pdf" target="_blank" rel="noopener">PDF öffnen ↗</a></div>
+<div class="w" data-w="m2-write-studienreise"></div>`},
+
+{id:'m2-s4',part:'Teil A · Primäranspruch',title:'Anfechtung (§§ 142 ff. BGB)',html:`
+<p class="lead">Verträge müssen gehalten werden – man kann sich nicht einfach davon lösen, weil man es sich anders überlegt hat. Nur in bestimmten Fällen erlaubt das BGB, die eigene Willenserklärung anzufechten. Dann ist der Vertrag <b>von Anfang an nichtig</b>.</p>
+<div class="box info"><span class="bt">Rechtsfolge (§ 142 I BGB)</span>Wird ein anfechtbares Rechtsgeschäft angefochten, ist es als von Anfang an nichtig anzusehen. Angefochten wird genau genommen nicht der Vertrag, sondern die <b>eigene Willenserklärung</b> – ohne sie fällt der Vertrag in sich zusammen.</div>
+<h2>Die sechs Anfechtungsgründe</h2>
+<div class="card"><svg viewBox="0 0 860 300" width="100%" role="img" aria-label="Übersicht Anfechtungsgründe" style="font-family:Plus Jakarta Sans,sans-serif"><g font-size="13">
+<rect x="300" y="8" width="260" height="40" rx="10" fill="#0f2f4a"/><text x="430" y="33" text-anchor="middle" fill="#fff" font-weight="700">Anfechtungsgründe</text>
+<path d="M430 48v18M145 66h570M145 66v16M430 66v16M715 66v16" stroke="#6b7f90" stroke-width="2" fill="none"/>
+<rect x="20" y="82" width="250" height="40" rx="10" fill="#eaf1fe" stroke="#2563eb" stroke-width="2"/><text x="145" y="107" text-anchor="middle" font-weight="700" fill="#10273d">Irrtum (§ 119 BGB)</text>
+<rect x="305" y="82" width="250" height="40" rx="10" fill="#e4f5f3" stroke="#0d8a80" stroke-width="2"/><text x="430" y="107" text-anchor="middle" font-weight="700" fill="#10273d">Falsche Übermittlung (§ 120)</text>
+<rect x="590" y="82" width="250" height="40" rx="10" fill="#fde4d6" stroke="#c2410c" stroke-width="2"/><text x="715" y="107" text-anchor="middle" font-weight="700" fill="#10273d">Täuschung / Drohung (§ 123)</text>
+<path d="M145 122v14M48 136h184M48 136v12M140 136v12M232 136v12M715 122v14M650 136h130M650 136v12M780 136v12M430 122v26" stroke="#6b7f90" stroke-width="2" fill="none"/>
+<rect x="4" y="148" width="88" height="96" rx="9" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="48" y="168" text-anchor="middle" font-weight="700" fill="#10273d">Inhalts-</text><text x="48" y="184" text-anchor="middle" font-weight="700" fill="#10273d">irrtum</text><text x="48" y="202" text-anchor="middle" fill="#2563eb" font-size="12">§ 119 I Alt. 1</text><text x="48" y="222" text-anchor="middle" fill="#6b7f90" font-size="10.5">„Dutzend = 6“</text>
+<rect x="96" y="148" width="88" height="96" rx="9" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="140" y="168" text-anchor="middle" font-weight="700" fill="#10273d">Erklärungs-</text><text x="140" y="184" text-anchor="middle" font-weight="700" fill="#10273d">irrtum</text><text x="140" y="202" text-anchor="middle" fill="#2563eb" font-size="12">§ 119 I Alt. 2</text><text x="140" y="222" text-anchor="middle" fill="#6b7f90" font-size="10.5">vertippt</text>
+<rect x="188" y="148" width="88" height="96" rx="9" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="232" y="168" text-anchor="middle" font-weight="700" fill="#10273d" font-size="11.5">Eigenschafts-</text><text x="232" y="184" text-anchor="middle" font-weight="700" fill="#10273d">irrtum</text><text x="232" y="202" text-anchor="middle" fill="#2563eb" font-size="12">§ 119 II</text><text x="232" y="222" text-anchor="middle" fill="#6b7f90" font-size="10.5">falscher Maler</text>
+<rect x="355" y="148" width="150" height="96" rx="9" fill="#fff" stroke="#0d8a80" stroke-width="1.5"/><text x="430" y="168" text-anchor="middle" font-weight="700" fill="#10273d">Übermittlungs-</text><text x="430" y="184" text-anchor="middle" font-weight="700" fill="#10273d">irrtum</text><text x="430" y="202" text-anchor="middle" fill="#0d8a80">§ 120</text><text x="430" y="222" text-anchor="middle" fill="#6b7f90" font-size="11">Bote übermittelt falsch</text>
+<rect x="590" y="148" width="120" height="96" rx="9" fill="#fff" stroke="#c2410c" stroke-width="1.5"/><text x="650" y="168" text-anchor="middle" font-weight="700" fill="#10273d">arglistige</text><text x="650" y="184" text-anchor="middle" font-weight="700" fill="#10273d">Täuschung</text><text x="650" y="202" text-anchor="middle" fill="#c2410c">§ 123 I Alt. 1</text><text x="650" y="222" text-anchor="middle" fill="#6b7f90" font-size="11">Tacho manipuliert</text>
+<rect x="720" y="148" width="120" height="96" rx="9" fill="#fff" stroke="#c2410c" stroke-width="1.5"/><text x="780" y="168" text-anchor="middle" font-weight="700" fill="#10273d">widerrechtl.</text><text x="780" y="184" text-anchor="middle" font-weight="700" fill="#10273d">Drohung</text><text x="780" y="202" text-anchor="middle" fill="#c2410c">§ 123 I Alt. 2</text><text x="780" y="222" text-anchor="middle" fill="#6b7f90" font-size="11">Erpressung</text>
+<text x="145" y="272" text-anchor="middle" fill="#2563eb" font-weight="700">Frist: unverzüglich (§ 121 I)</text><text x="430" y="272" text-anchor="middle" fill="#0d8a80" font-weight="700">Frist: unverzüglich (§ 121 I)</text><text x="715" y="272" text-anchor="middle" fill="#c2410c" font-weight="700">Frist: ein Jahr (§ 124)</text>
+<text x="145" y="292" text-anchor="middle" fill="#6b7f90" font-size="12">→ Schadensersatz nach § 122</text><text x="430" y="292" text-anchor="middle" fill="#6b7f90" font-size="12">→ Schadensersatz nach § 122</text><text x="715" y="292" text-anchor="middle" fill="#6b7f90" font-size="12">kein Ersatz nach § 122</text></g></svg></div>
+<table class="t"><tr><th>Grund</th><th>Was passiert?</th></tr>
+<tr><td><b>Inhaltsirrtum</b> (§ 119 I Alt. 1)</td><td>Der Erklärende sagt genau, was er sagen will, irrt aber über die <b>Bedeutung</b> seiner Erklärung (z. B. hält „ein Dutzend“ für sechs).</td></tr>
+<tr><td><b>Erklärungsirrtum</b> (§ 119 I Alt. 2)</td><td>Der Erklärende wollte eine Erklärung dieses Inhalts <b>überhaupt nicht abgeben</b>: Er verschreibt, vertippt, verspricht oder vergreift sich.</td></tr>
+<tr><td><b>Eigenschaftsirrtum</b> (§ 119 II)</td><td>Irrtum über eine <b>verkehrswesentliche Eigenschaft</b> einer Person oder Sache – z. B. Material, Urheberschaft eines Gemäldes, Bebaubarkeit eines Grundstücks. <b>Nicht</b>: der Preis oder Marktwert.</td></tr>
+<tr><td><b>Übermittlungsirrtum</b> (§ 120)</td><td>Ein <b>Bote</b> (kein Vertreter!) übermittelt die Erklärung unrichtig.</td></tr>
+<tr><td><b>Arglistige Täuschung</b> (§ 123 I Alt. 1)</td><td>Jemand wird durch bewusstes Vorspiegeln falscher Tatsachen zur Abgabe der WE bestimmt.</td></tr>
+<tr><td><b>Widerrechtliche Drohung</b> (§ 123 I Alt. 2)</td><td>Jemand wird durch Androhung eines Übels zur Abgabe der WE bestimmt; Mittel oder Zweck sind rechtswidrig.</td></tr></table>
+<div class="box achtung"><span class="bt">Kein Anfechtungsgrund: der Motivirrtum</span>Wer sich nur über seine <b>Beweggründe</b> irrt („Ich brauche das Brautkleid nicht mehr, die Hochzeit ist geplatzt“ – „Das Modell gefällt mir doch nicht“), kann nicht anfechten. Das Risiko trägt er selbst.</div>
+<h2>Das Prüfschema der Anfechtung</h2>
+${TR([['Anfechtung (§ 142 I BGB)',[
+ '1 anfechtbares Rechtsgeschäft – die eigene WE',
+ '2 Anfechtungsgrund (§§ 119, 120, 123)',
+ '3 Kausalität zwischen Irrtum (bzw. Täuschung/Drohung) und Abgabe der WE',
+ ['4 Anfechtungserklärung (§ 143 I) – selbst eine WE',['Abgabe','Zugang (§ 130)']],
+ '5 gegenüber dem richtigen Anfechtungsgegner (§ 143 II: beim Vertrag der andere Teil)',
+ '6 Anfechtungsfrist (§ 121 I unverzüglich bzw. § 124 ein Jahr)',
+ '7 kein Ausschluss der Anfechtung (z. B. Bestätigung, § 144)',
+ 'TE: wirksame Anfechtung → RG von Anfang an nichtig (§ 142 I)']]])}
+<div class="box def"><span class="bt">Definition Kausalität</span>Kausal ist jede Handlung, die nicht hinweggedacht werden kann, ohne dass der konkrete Erfolg entfiele. Kausal ist die Handlung, wenn sie nach der allgemeinen Lebenserfahrung geeignet ist, den konkreten Erfolg herbeizuführen.</div>
+<div class="box info"><span class="bt">Anfechtungserklärung</span>Das Wort „anfechten“ muss nicht fallen. Es genügt, dass der Erklärende eindeutig zu erkennen gibt, dass er das Geschäft wegen des Willensmangels nicht gelten lassen will – auch ein „Rücktritt“ kann so ausgelegt werden (§ 133 BGB).<br><b>Unverzüglich</b> heißt nach § 121 I 1 BGB: ohne schuldhaftes Zögern.</div>
+<div class="w" data-w="m2-sort-anf"></div>
+<div class="w" data-w="m2-quiz-anf"></div>
+<div class="w" data-w="m2-qa-anf"></div>`}
+]};
+
+/* ================= MODUL 2 (Teil A, 2): Lösungsskizze und Gutachten Primäranspruch ================= */
+const D_ANTRAG='Ein Antrag ist eine einseitige empfangsbedürftige WE, mit der eine Seite der anderen mit erkennbarem Rechtsbindungswillen den Abschluss eines Vertrages anbietet. Die WE muss hierfür die vertragswesentlichen Bestandteile enthalten (hier: Vertragspartner, Kaufsache und -preis) und so genau bestimmt sein, dass der Annehmende mit einem schlichten „Ja“ den Vertrag zustande kommen lassen kann.';
+const D_ZUGANG='Eine WE ist zugegangen, wenn sie so in den Machtbereich des Empfängers gelangt ist, dass dieser die Möglichkeit der Kenntnisnahme hat und unter normalen Umständen mit der Kenntnisnahme zu rechnen ist.';
+const D_ANNAHME='Eine Annahme ist eine empfangsbedürftige WE, durch die ein Antrag vorbehaltlos innerhalb einer bestimmten Annahmefrist bejaht wird und damit zum Zustandekommen eines Vertrags führt.';
+const D_KAUSAL='Kausal ist jede Handlung, die nicht hinweggedacht werden kann, ohne dass der konkrete Erfolg entfiele. Kausal ist die Handlung, wenn sie nach der allgemeinen Lebenserfahrung geeignet ist, den konkreten Erfolg herbeizuführen.';
+const UEBERLEITUNG_LENA='<p><b>Überleitung zur Stellvertretung:</b> Die Bestellung vom 05.06. hat nicht die Stadt selbst, sondern Frau Carl (C) verfasst und unterschrieben. Eine Willenserklärung der N liegt nicht vor. Jedoch könnte die Willenserklärung der C unmittelbar für und gegen die N wirken, gem. § 164 I S. 1 BGB. Hierzu müsste die C eine eigene Willenserklärung im fremden Namen abgegeben haben, die innerhalb der ihr zustehenden Vertretungsmacht liegt.</p>';
+
+const SKIZZE_LENA=TR([['H könnte gegen N einen Anspruch auf Abnahme des Mischpultes „Roland XCV245“ und Zahlung des Kaufpreises aus § 433 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer Kaufvertrag',[
+  ['zwei übereinstimmende WE, Antrag und Annahme',[
+   ['Antrag von H durch den Katalog (§ 145)?',['bestimmter Vertragspartner (–)','Rechtsbindungswille (–)','→ nur invitatio ad offerendum']],
+   ['Antrag von N durch die Anfrage vom 31.05. (§ 145)?',['Kaufpreis (–)','Rechtsbindungswille (–)','→ nur Anfrage']],
+   ['Antrag von H am 02.06. (Angebot) (§ 145)',['Vertragspartner (+)','Kaufsache (+) zwei Mischpulte zur Auswahl','Kaufpreis (+) 7.500 € bzw. 4.000 € netto, 20 % Rabatt','schlichte Auswahlentscheidung genügt (+)','Abgabe (+)','Zugang § 130 (+)','Stellvertretung bei H: kann angenommen werden']],
+   ['Annahme durch N am 05.06. (Bestellung) (§ 147 II)',[
+     'eine WE der N liegt nicht vor → Stellvertretung prüfen',
+     SV('C','N',{um:'(+) Briefkopf der Stadt, „i. A.“',rg:'(+) Innenvollmacht durch Dienstanweisung des Bürgermeisters, § 167 I Alt. 1',d:'(+) Verträge bis 10.000 €'}),
+     'vorbehaltlose Zustimmung (+) Auswahl XCV245 zu den Bedingungen des Angebots',
+     'Annahmefrist (§ 147 II) (+) drei Tage',
+     'Abgabe (+)',
+     'Zugang § 130 (+) Auftragsbestätigung vom 09.06.']]]],
+  'Einigung (+)','KV (+)','keine rechtshindernden Einwendungen (+)',
+  'Zwischenergebnis: Anspruch entstanden (+)']],
+ ['<b>II. Anspruch nicht untergegangen?</b>',[
+  ['Anfechtung (§ 142 I)',[
+   '1 anfechtbares RG (+) Annahme der N vom 05.06.',
+   '2 Anfechtungsgrund (+) Erklärungsirrtum, § 119 I Alt. 2: XCV245 statt XCV345 vertippt',
+   '3 Kausalität (+)',
+   ['4 Anfechtungserklärung (§ 143 I) am 10.06. (Telefonat) (+)',['Abgabe (+)','Zugang § 130 analog (+) vernommen']],
+   '5 Anfechtungsgegner (§ 143 II) (+) H',
+   '6 Anfechtungsfrist (§ 121 I) (+) unverzüglich, noch am 10.06.',
+   '7 kein Ausschluss (§ 144) (+)',
+   'TE: wirksame Anfechtung → KV von Anfang an nichtig (§ 142 I)']],
+  'Zwischenergebnis: Anspruch nicht untergegangen (–)']],
+ '<b>III. Anspruch durchsetzbar?</b> – nicht mehr zu prüfen',
+ 'Ergebnis: Anspruch H gegen N aus § 433 II (–)']]]);
+
+const GUT_L1=`<p><b>Obersatz:</b> Die Musikhaus Hurtig GmbH (H) könnte gegen die Stadt Neustadt (N) einen Anspruch auf Abnahme des Mischpultes „Roland XCV245“ und Zahlung des Kaufpreises aus § 433 II BGB haben.</p>
+<p><b>I. Anspruch entstanden</b><br>Dazu müsste der Anspruch entstanden sein. Das ist der Fall, wenn zwischen H und N ein wirksamer Kaufvertrag zustande gekommen ist. Ein Vertrag kommt durch zwei übereinstimmende Willenserklärungen, Antrag und Annahme (§§ 145 ff. BGB), zustande.</p>
+${G('1. Antrag der H durch den Katalog','H könnte der N durch die Beschreibung des Mischpultes in ihrem Katalog einen Antrag gem. § 145 BGB gemacht haben.',D_ANTRAG,'Der Katalog nennt die Kaufsache und den Kaufpreis. Er richtet sich jedoch an eine unbestimmte Vielzahl von Kunden; ein bestimmter Vertragspartner ist nicht genannt. H will sich erkennbar nicht gegenüber jedem Leser binden, da ihr Vorrat begrenzt ist. Ein Rechtsbindungswille fehlt; es handelt sich nur um eine Aufforderung zur Abgabe eines Antrags (invitatio ad offerendum).','Ein Antrag der H durch den Katalog liegt nicht vor.')}
+${G('2. Antrag der N durch die Anfrage vom 31.05.','N könnte der H mit ihrer Anfrage vom 31.05. einen Antrag gem. § 145 BGB gemacht haben.','','In der Anfrage werden die Vertragspartner und die Kaufsache genannt, nicht jedoch der Kaufpreis. Zudem bittet N ausdrücklich um ein Angebot und will sich damit erkennbar noch nicht binden.','Die Anfrage vom 31.05. ist kein Antrag.')}
+${G('3. Antrag der H durch das Angebot vom 02.06.','H könnte der N mit ihrem Schreiben vom 02.06. einen Antrag gem. § 145 BGB gemacht haben.','','H richtet das Schreiben gezielt an N und nennt die Vertragspartner, zwei Kaufsachen (Roland XCV345 und XCV245) und die dazugehörigen Kaufpreise (7.500 € bzw. 4.000 € netto, jeweils abzüglich 20 % Rabatt). N muss nur noch eine schlichte Auswahlentscheidung treffen, damit der Vertrag zustande kommt. Mit der Formulierung „Wir bieten Ihnen an“ bringt H ihren Rechtsbindungswillen zum Ausdruck.','Ein Antrag der H vom 02.06. liegt vor.')}
+${G('4. Zugang des Antrags','Der Antrag der H müsste der N gem. § 130 I 1 BGB zugegangen sein.',D_ZUGANG,'Das Angebot vom 02.06. ist an die Stadt Neustadt, Frau Carl, adressiert und gelangte per Post in den Machtbereich der N. Unter normalen Umständen war mit der Kenntnisnahme zu rechnen; N bezieht sich in ihrer Bestellung vom 05.06. sogar ausdrücklich darauf.','Der Antrag ist der N zugegangen.')}
+<div class="box info" style="font-size:.9rem"><span class="bt">Warum keine Stellvertretung bei H?</span>Auch für die GmbH hat ein Mensch gehandelt (Geschäftsführer Hurtig). Laut Bearbeitungshinweis kann die Stellvertretung auf Seiten der H aber als gegeben angenommen werden – wir prüfen sie nur auf Seiten der Stadt.</div>`;
+
+const GUT_L2=`<p><b>5. Annahme durch N am 05.06.</b></p>${UEBERLEITUNG_LENA}
+${G('5.1 Generelle Zulässigkeit','Die Stellvertretung müsste generell zulässig sein.','Eine Stellvertretung ist zulässig, wenn es sich nicht um ein höchstpersönliches Rechtsgeschäft handelt, das der Erklärende selbst vornehmen muss (z. B. Eheschließung, § 1311 BGB, oder Testament, § 2064 BGB).','Der Abschluss eines Kaufvertrages über ein Mischpult ist kein höchstpersönliches Rechtsgeschäft.','Die Stellvertretung ist generell zulässig.')}
+${G('5.2 Eigene Willenserklärung der C','C müsste eine eigene Willenserklärung abgegeben haben.','Eine eigene Willenserklärung gibt ab, wer bei der Abgabe einen eigenen Entscheidungsspielraum hat. Wer nur eine fertige fremde Erklärung überbringt, ist Bote.','C hat die Angebote der drei Firmen verglichen, sich für das günstigste entschieden und die Bestellung selbst formuliert und unterschrieben. Sie hatte damit einen eigenen Entscheidungsspielraum und war nicht nur Botin.','C hat eine eigene Willenserklärung abgegeben.')}
+${G('5.3 Abgabe im fremden Namen','C müsste die Willenserklärung im Namen der N abgegeben haben (§ 164 I 2 BGB).','Nach dem Offenkundigkeitsprinzip muss der Vertreter ausdrücklich oder erkennbar aus den Umständen deutlich machen, dass er für einen anderen handelt.','C hat nicht ausdrücklich erklärt, für die Stadt zu handeln. Sie hat die Bestellung jedoch auf dem Briefkopf der Stadt Neustadt verfasst und mit „Im Auftrage, i. A. Carl“ unterzeichnet. Für H war daher aus den Umständen ersichtlich, dass C für die Stadt handelt.','C hat im fremden Namen gehandelt.')}
+${G('5.4 a) Vertretungsmacht: Vollmacht erteilt','C müsste mit Vertretungsmacht gehandelt haben. Dazu müsste ihr zunächst eine Vollmacht erteilt worden sein.','Vertretungsmacht ist die Befugnis, mit Wirkung für und gegen den Vertretenen zu handeln. Sie kann auf Gesetz beruhen oder durch Rechtsgeschäft erteilt werden (Vollmacht, § 166 II 1 BGB) – gegenüber dem Vertreter (Innenvollmacht, § 167 I Alt. 1 BGB) oder gegenüber dem Dritten (Außenvollmacht, § 167 I Alt. 2 BGB).','Gesetzlicher Vertreter der Stadt ist der Bürgermeister (§ 86 I 2 NKomVG), nicht C. Der Bürgermeister hat C jedoch durch Dienstanweisung berechtigt, Verträge bis zu einem Volumen von 10.000 € zu unterschreiben, und ihr damit selbst eine Vollmacht erteilt.','C wurde eine rechtsgeschäftliche Vollmacht in Form einer Innenvollmacht gem. § 167 I Alt. 1 BGB erteilt.')}
+${G('5.4 b) Vollmacht nicht nichtig','Die Vollmacht dürfte nicht nichtig sein.','Nichtig wäre die Vollmacht z. B., wenn die Vollmachtserteilung wirksam angefochten worden wäre (§ 142 I BGB).','Anhaltspunkte für eine Anfechtung der Dienstanweisung enthält der Sachverhalt nicht.','Die Vollmacht ist nicht nichtig.')}
+${G('5.4 c) Vollmacht nicht erloschen','Die Vollmacht dürfte nicht erloschen sein (§§ 168, 170 BGB).','Eine Vollmacht erlischt z. B. mit dem Ende des zugrunde liegenden Dienstverhältnisses oder durch Widerruf.','C ist weiterhin Leiterin des FD Kultur. Ein Widerruf der Dienstanweisung ist nicht ersichtlich.','Die Vollmacht ist nicht erloschen.')}
+${G('5.4 d) Umfang der Vollmacht','C müsste innerhalb des Umfangs ihrer Vollmacht gehandelt haben (§§ 133, 157 BGB).','Der Umfang der Vollmacht ergibt sich durch Auslegung der Vollmachtserteilung.','C darf Verträge bis zu 10.000 € abschließen. Der Kaufpreis für das Mischpult XCV245 beträgt 4.000 € netto abzüglich 20 % Rabatt und liegt damit deutlich unter dieser Grenze.','C hat innerhalb des Umfangs ihrer Vollmacht gehandelt.')}
+${G('5.4 e) Keine Einschränkung der Vertretungsmacht','Die Vertretungsmacht dürfte nicht eingeschränkt sein, z. B. durch § 181 BGB.','Nach § 181 BGB kann ein Vertreter grundsätzlich kein Rechtsgeschäft im Namen des Vertretenen mit sich selbst oder als Vertreter eines Dritten vornehmen (Insichgeschäft).','C schließt den Vertrag mit H und nicht mit sich selbst.','Die Vertretungsmacht ist nicht eingeschränkt.')}
+<p><b>Teilergebnis:</b> C hat eine eigene Willenserklärung im Namen der N innerhalb ihrer Vertretungsmacht abgegeben. Die Stellvertretung ist wirksam; die Erklärung der C wirkt unmittelbar für und gegen die N.</p>
+${G('5.5 Annahme','Die Bestellung vom 05.06. könnte eine Annahme des Antrags der H gem. § 147 II BGB sein.',D_ANNAHME+' Unter Abwesenden kann der Antrag nur bis zu dem Zeitpunkt angenommen werden, in dem der Antragende den Eingang der Antwort unter regelmäßigen Umständen erwarten darf (§ 147 II BGB).','<b>Vorbehaltlose Zustimmung:</b> N wählt aus dem Angebot das Mischpult Roland XCV245 aus und bestellt es „zu den Bedingungen Ihres Angebotes vom 02.06.“. Sie bejaht den Antrag damit ohne Änderungen oder Bedingungen.<br><b>Annahmefrist:</b> Zwischen dem Angebot (02.06.) und der Bestellung (05.06.) liegen drei Tage. Unter regelmäßigen Umständen – Postlauf hin und zurück sowie eine angemessene Überlegungszeit – durfte H eine Antwort in diesem Zeitraum erwarten.','N hat den Antrag vorbehaltlos und rechtzeitig angenommen.')}
+${G('5.6 Zugang der Annahme','Die Annahme der N müsste der H gem. § 130 I 1 BGB zugegangen sein.','','Die Bestellung ist per Post in den Machtbereich der H gelangt. H bestätigt sie mit Schreiben vom 09.06. ausdrücklich, hat also von ihr Kenntnis genommen.','Die Annahme ist der H zugegangen und damit wirksam.')}
+<p><b>Teilergebnis:</b> H und N haben sich durch Antrag und Annahme geeinigt; ein Kaufvertrag über das Mischpult „Roland XCV245“ ist zustande gekommen. Rechtshindernde Einwendungen sind nicht ersichtlich. Der Anspruch ist entstanden.</p>`;
+
+const GUT_L3=`<p><b>II. Anspruch nicht untergegangen</b><br>Der Anspruch dürfte nicht untergegangen sein. Er ist untergegangen, wenn rechtsvernichtende Einwendungen vorliegen. Der Kaufvertrag könnte durch eine Anfechtung der N gem. § 142 I BGB von Anfang an nichtig sein.</p>
+${G('1 Anfechtbares Rechtsgeschäft','Es müsste ein anfechtbares Rechtsgeschäft vorliegen.','Anfechtbar ist nach § 142 I BGB die einzelne Willenserklärung des Anfechtenden, nicht der Vertrag als Ganzes.','N will ihre Annahmeerklärung vom 05.06. beseitigen. Dabei handelt es sich um eine wirksame Willenserklärung.','Ein anfechtbares Rechtsgeschäft liegt vor.')}
+${G('2 Anfechtungsgrund: Erklärungsirrtum','N könnte sich bei der Bestellung in einem Erklärungsirrtum gem. § 119 I Alt. 2 BGB befunden haben.','Ein Erklärungsirrtum liegt vor, wenn der Erklärende eine Erklärung dieses Inhalts überhaupt nicht abgeben wollte, z. B. weil er sich verschreibt, vertippt, verspricht oder vergreift. Wille und Erklärung fallen unbewusst auseinander.','C wollte das professionelle Mischpult Roland XCV345 bestellen, für das sich der Technische Dienst entschieden und nach dem N angefragt hatte. Bei der Abfassung der Bestellung hat sie sich vertippt und „XCV245“ geschrieben. Eine Erklärung dieses Inhalts wollte sie nicht abgeben. Da C als Vertreterin gehandelt hat, kommt es auf ihren Irrtum an (§ 166 I BGB).','Ein Erklärungsirrtum liegt vor.')}
+${G('3 Kausalität','Der Irrtum müsste für die Abgabe der Willenserklärung kausal gewesen sein (§ 119 I BGB).',D_KAUSAL,'Hätte C den Tippfehler bemerkt, hätte sie das für den Laiengebrauch geeignete und für die Stadthalle unbrauchbare XCV245 nicht bestellt. Denkt man den Irrtum hinweg, entfiele die Bestellung des XCV245.','Der Irrtum war kausal für die Abgabe der Willenserklärung.')}
+${G('4 Anfechtungserklärung','N müsste die Anfechtung gem. § 143 I BGB erklärt haben.','Die Anfechtungserklärung ist eine empfangsbedürftige WE, mit der der Erklärende eindeutig zum Ausdruck bringt, dass er das Rechtsgeschäft wegen eines Willensmangels nicht gelten lassen will. Das Wort „anfechten“ muss dabei nicht fallen.','C hat Herrn Hurtig am 10.06. telefonisch über ihr Missgeschick informiert und erklärt, dass sie das bestellte Mischpult nicht gebrauchen könne und es nicht mehr haben wolle. Damit hat sie eindeutig erklärt, an der Bestellung wegen des Irrtums nicht festhalten zu wollen. Die Erklärung wurde am Telefon abgegeben und von Herrn Hurtig vernommen, wie seine Antwort zeigt; sie ist damit analog § 130 I 1 BGB zugegangen.','Eine wirksame Anfechtungserklärung liegt vor.')}
+${G('5 Anfechtungsgegner','Die Anfechtung müsste gegenüber dem richtigen Anfechtungsgegner erklärt worden sein.','Anfechtungsgegner ist bei einem Vertrag der andere Teil (§ 143 II BGB).','C hat die Anfechtung gegenüber Herrn Hurtig, dem Geschäftsführer der H, also gegenüber dem Vertragspartner erklärt.','Die Anfechtung wurde gegenüber dem richtigen Anfechtungsgegner erklärt.')}
+${G('6 Anfechtungsfrist','Die Anfechtungsfrist des § 121 I BGB müsste eingehalten sein.','Bei einer Anfechtung wegen Irrtums muss die Anfechtung unverzüglich, d. h. ohne schuldhaftes Zögern (§ 121 I 1 BGB), nach Kenntnis vom Anfechtungsgrund erfolgen.','C hat den Irrtum am 10.06. durch den Hinweis des Technikers erkannt und noch am selben Tag mit Herrn Hurtig telefoniert.','Die Anfechtung erfolgte fristgerecht.')}
+${G('7 Kein Ausschluss der Anfechtung','Die Anfechtung dürfte nicht ausgeschlossen sein.','Die Anfechtung ist ausgeschlossen, wenn der Anfechtungsberechtigte das anfechtbare Rechtsgeschäft bestätigt hat (§ 144 I BGB).','N hat die Bestellung nicht bestätigt, sondern sofort deutlich gemacht, das Mischpult nicht zu wollen.','Die Anfechtung ist nicht ausgeschlossen.')}
+<p><b>Teilergebnis:</b> Die Anfechtung ist wirksam. Die Annahmeerklärung der N und damit der Kaufvertrag sind als von Anfang an nichtig anzusehen (§ 142 I BGB). Der Anspruch ist untergegangen; ob er durchsetzbar wäre, muss nicht mehr geprüft werden.</p>
+<p><b>Ergebnis:</b> H hat gegen N keinen Anspruch auf Abnahme des Mischpultes „Roland XCV245“ und Zahlung des Kaufpreises aus § 433 II BGB.</p>`;
+
+M2.sections.push(
+{id:'m2-s5',part:'Teil A · Primäranspruch',title:'Lösungsskizze zum Primäranspruch',html:`
+<p class="lead">Jetzt setzt du alles zusammen: Antrag, Annahme mit Stellvertretung – und unter Stufe II die Anfechtung. Entscheide zuerst selbst, dann vergleiche mit der kompletten Skizze.</p>
+<div class="w" data-w="m2-sort-skizze"></div>
+<details class="card reveal"><summary><b>✓ Komplette Lösungsskizze<span class="sh"> anzeigen</span></b> <span class="mini">(erst nach deiner eigenen Skizze öffnen)</span></summary><div style="margin-top:12px">${SKIZZE_LENA}</div></details>
+<div class="box merke"><span class="bt">Achte auf die Stellvertretung</span>Die Stadt hat die <b>Annahme</b> formuliert (Bestellung vom 05.06.) – deshalb steht die Stellvertretung durch Frau Carl in der Annahme. Bei der Anfechtungserklärung am 10.06. wird sie <b>nicht noch einmal</b> geprüft.</div>`},
+{id:'m2-s6',part:'Teil A · Primäranspruch',title:'Gutachten zum Primäranspruch',html:`
+<p class="lead">Formuliere das Gutachten in drei Etappen. Schreibe jede Etappe zuerst selbst und öffne erst dann die Musterlösung.</p>
+${STEPS_VISUAL}
+<div class="w" data-w="m2-write-g1"></div>
+<div class="w" data-w="m2-write-g2"></div>
+<div class="w" data-w="m2-write-g3"></div>
+<div class="box info"><span class="bt">Abgabe</span>Nach der Gruppenarbeit prüfen wir gemeinsam den Sekundäranspruch (Teil C). Den Vermerk an den FD Kultur schreibt ihr erst danach.</div>`}
+);
+
+/* ================= MODUL 2: Teil B (Gruppenarbeit Anfechtung) und Teil C (Sekundäranspruch, Vermerk) ================= */
+function CASECARD(tag,title,q,file,pages){return `<div class="card" style="margin:0;display:flex;flex-direction:column;gap:6px"><div><span class="tag">${tag}</span></div><b style="font-family:Fraunces,serif;font-size:1.08rem;color:var(--navy)">${title}</b><div class="mini" style="flex:1">${q}</div><a class="btn sm teal" style="text-decoration:none;text-align:center" href="material/${file}" target="_blank" rel="noopener">📄 PDF · ${pages} S. ↗</a></div>`;}
+function SOL(title,intro,tree){return `<details class="card reveal"><summary><b>Lösungsskizze ${title}</b> <span class="mini">(erst nach eurer eigenen Skizze öffnen)</span></summary><p class="mini">${intro}</p>${tree}</details>`;}
+const SH='Stellvertretung bei dem Vertragspartner: kann angenommen werden';
+
+const SK_A=TR([['F könnte gegen N einen Anspruch auf Abnahme der zehn Sitzsäcke und Zahlung des Kaufpreises (959,90 € abzüglich 20 % Rabatt) aus § 433 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer KV',[
+  'Antrag von F durch den Werbeflyer (§ 145)? (–) invitatio ad offerendum',
+  ['Antrag von N am 01.02. (Bestellung) (§ 145)',['eine WE der N liegt nicht vor → Stellvertretung prüfen',
+    SV('Herrn Gerken (G)','N',{um:'(+) Briefkopf der Stadt, „i. A.“',rg:'(+) Innenvollmacht, § 167 I Alt. 1',d:'(+) Bestellung für den FD 40'}),
+    'Vertragspartner, Kaufsache, Menge, Preis (+)','Rechtsbindungswille (+)','Abgabe (+)','Zugang § 130 (+)']],
+  ['Annahme durch F am 04.02. (Bestellbestätigung) (§ 147 II)',[SH,'vorbehaltlose Zustimmung (+)','Annahmefrist (+)','Abgabe (+)','Zugang § 130 (+) am 06.02.']],
+  'Einigung (+)','KV (+)','Zwischenergebnis: Anspruch entstanden (+)']],
+ ['<b>II. Anspruch nicht untergegangen?</b>',[['Anfechtung (§ 142 I)',[
+  '1 anfechtbares RG (+) Antrag der N vom 01.02.',
+  '2 Anfechtungsgrund (+) Erklärungsirrtum, § 119 I Alt. 2: 10 statt 1 Sitzsack verschrieben',
+  '3 Kausalität (+)',
+  ['4 Anfechtungserklärung (§ 143 I) am 26.02. (+)',['Abgabe (+)','Zugang § 130 (+)']],
+  '5 Anfechtungsgegner (§ 143 II) (+) F',
+  '6 Anfechtungsfrist (§ 121 I) (–) Kenntnis am 06.02., Erklärung erst am 26.02. – nicht unverzüglich',
+  'TE: wirksame Anfechtung (–)']],
+  'Zwischenergebnis: Anspruch nicht untergegangen (+)']],
+ '<b>III. Anspruch durchsetzbar?</b> (+) keine rechtshemmenden Einwendungen ersichtlich',
+ 'Ergebnis: Anspruch F gegen N aus § 433 II (+) – Kaufpreis 959,90 € abzüglich 20 % Rabatt']]]);
+
+const SK_B=TR([['K könnte gegen N einen Anspruch auf Abnahme von zwölf Tonnen Kies und Zahlung des Kaufpreises (1.450,80 € abzüglich 20 % Rabatt) aus § 433 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer KV',[
+  ['Antrag von N am 19.02. (Bestellung) (§ 145)',['eine WE der N liegt nicht vor → Stellvertretung prüfen',
+    SV('Herrn Droste (D)','N',{um:'(+) Briefkopf der Stadt, „i. A.“'}),
+    'Vertragspartner, Kaufsache, Menge („1 Dutzend“ t), Preis (+)','Abgabe (+)','Zugang § 130 (+)']],
+  ['Annahme durch K am 21.02. (Bestellbestätigung) (§ 147 II)',[SH,'vorbehaltlose Zustimmung (+)','Annahmefrist (+)','Abgabe (+)','Zugang § 130 (+)']],
+  'Einigung (+)','KV (+)','Zwischenergebnis: Anspruch entstanden (+)']],
+ ['<b>II. Anspruch nicht untergegangen?</b>',[['Anfechtung (§ 142 I)',[
+  '1 anfechtbares RG (+) Antrag der N vom 19.02.',
+  '2 Anfechtungsgrund (+) Inhaltsirrtum, § 119 I Alt. 1: D irrt über die Bedeutung von „Dutzend“',
+  '3 Kausalität (+)',
+  ['4 Anfechtungserklärung (§ 143 I) am 25.02. (+)',['Abgabe (+)','Zugang § 130 (+)']],
+  '5 Anfechtungsgegner (§ 143 II) (+) K',
+  '6 Anfechtungsfrist (§ 121 I) (+) unverzüglich nach Lieferung',
+  '7 kein Ausschluss (§ 144) (+)',
+  'TE: wirksame Anfechtung (+) → KV nichtig (§ 142 I)']],
+  'Zwischenergebnis: Anspruch nicht untergegangen (–)']],
+ 'Ergebnis: Anspruch K gegen N aus § 433 II (–)']]]);
+
+const SK_C=TR([['M könnte gegen N einen Anspruch auf Abnahme des Gemäldes „Springpferde“ und Zahlung des Kaufpreises von 70.000 € aus § 433 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer KV',[
+  ['Antrag von M am 14.02. (Angebot) (§ 145)',[SH,'Vertragspartner, Kaufsache, Preis (+)','Abgabe (+)','Zugang § 130 (+)']],
+  ['Annahme durch N am 17.02. (Bestellung) (§ 147 II)',['eine WE der N liegt nicht vor → Stellvertretung prüfen',
+    SV('Herrn Groh (G)','N',{um:'(+) Briefkopf der Stadt, „i. A.“'}),
+    'vorbehaltlose Zustimmung (+) „Natürlich kaufen wir …“','Annahmefrist (+)','Abgabe (+)','Zugang § 130 (+)']],
+  'Einigung (+)','KV (+)','Zwischenergebnis: Anspruch entstanden (+)']],
+ ['<b>II. Anspruch nicht untergegangen?</b>',[['Anfechtung (§ 142 I)',[
+  '1 anfechtbares RG (+) Annahme der N vom 17.02.',
+  '2 Anfechtungsgrund (+) Eigenschaftsirrtum, § 119 II: Urheberschaft eines Gemäldes ist eine verkehrswesentliche Eigenschaft',
+  '3 Kausalität (+)',
+  ['4 Anfechtungserklärung (§ 143 I) am 21.02. (+) „Rücktritt“ ist nach § 133 als Anfechtung auszulegen',['Abgabe (+)','Zugang § 130 (+)']],
+  '5 Anfechtungsgegner (§ 143 II) (+) M',
+  '6 Anfechtungsfrist (§ 121 I) (+) Kenntnis und Erklärung am 21.02.',
+  '7 kein Ausschluss (§ 144) (+)',
+  'TE: wirksame Anfechtung (+) → KV nichtig (§ 142 I)']],
+  'Zwischenergebnis: Anspruch nicht untergegangen (–)']],
+ 'Ergebnis: Anspruch M gegen N aus § 433 II (–)']]]);
+
+const SK_D=TR([['S könnte gegen N einen Anspruch auf Abnahme von 50 Packeinheiten Kopierpapier und Zahlung des Kaufpreises (149,50 € abzüglich 20 % Rabatt) aus § 433 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer KV',[
+  ['Antrag von N am 19.02. (Bestellung) (§ 145)',['eine WE der N liegt nicht vor → Stellvertretung prüfen',
+    SV('Frau Winkelmeier (W)','N',{we:'(+) W hat über Ware und Menge entschieden (E-Mail vom 16.02.)',um:'(+) Bestellung auf dem Briefkopf der Stadt'}),
+    'Herr Peters: kein Vertreter, sondern <b>Bote</b> – er sollte die Bestellung über 15 PE exakt nach Vorgabe weitergeben, ohne eigenen Entscheidungsspielraum (Bearbeitungshinweis)',
+    'Vertragspartner, Kaufsache, Menge (50 PE), Preis (+)','Abgabe (+)','Zugang § 130 (+)']],
+  ['Annahme durch S am 21.02. (Bestellbestätigung) (§ 147 II)',[SH,'vorbehaltlose Zustimmung (+)','Annahmefrist (+)','Abgabe (+)','Zugang § 130 (+)']],
+  'Einigung (+)','KV (+)','Zwischenergebnis: Anspruch entstanden (+)']],
+ ['<b>II. Anspruch nicht untergegangen?</b>',[['Anfechtung (§ 142 I)',[
+  '1 anfechtbares RG (+) Antrag der N vom 19.02.',
+  '2 Anfechtungsgrund (+) Übermittlungsirrtum, § 120: der Bote P übermittelt 50 statt 15 PE',
+  '3 Kausalität (+)',
+  ['4 Anfechtungserklärung (§ 143 I) am 26.02. (+)',['Abgabe (+)','Zugang § 130 (+)']],
+  '5 Anfechtungsgegner (§ 143 II) (+) S',
+  '6 Anfechtungsfrist (§ 121 I) (+) unverzüglich nach Lieferung',
+  '7 kein Ausschluss (§ 144) (+)',
+  'TE: wirksame Anfechtung (+) → KV nichtig (§ 142 I)']],
+  'Zwischenergebnis: Anspruch nicht untergegangen (–)']],
+ 'Ergebnis: Anspruch S gegen N aus § 433 II (–)']]]);
+
+const SK_E=TR([['A könnte gegen N einen Anspruch auf Abnahme des Straßenmeistereifahrzeugs und Zahlung des Kaufpreises von 25.000 € aus § 433 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer KV',[
+  ['Antrag von A am 28.01. (Angebot) (§ 145)',[SH,'Vertragspartner, Kaufsache, Preis (+)','Abgabe (+)','Zugang § 130 (+)']],
+  ['Annahme durch N am 01.02. (Bestellung) (§ 147 II)',['eine WE der N liegt nicht vor → Stellvertretung prüfen',
+    SV('Herrn Früh (F)','N',{um:'(+) Briefkopf der Stadt, „i. A.“'}),
+    'vorbehaltlose Zustimmung (+)','Annahmefrist (+)','Abgabe (+)','Zugang § 130 (+)']],
+  'Einigung (+)','KV (+)','Zwischenergebnis: Anspruch entstanden (+)']],
+ ['<b>II. Anspruch nicht untergegangen?</b>',[['Anfechtung (§ 142 I)',[
+  '1 anfechtbares RG (+) Annahme der N vom 01.02.',
+  ['2 Anfechtungsgrund (+) arglistige Täuschung, § 123 I Alt. 1',['Täuschung (+) Kilometerstand 60.000 statt 360.000 km','Arglist (+) bewusste Manipulation']],
+  '3 Kausalität zwischen Täuschung und Abgabe der WE (+) „hätten es nie gekauft“',
+  ['4 Anfechtungserklärung (§ 143 I) am 07.02. (+)',['Abgabe (+)','Zugang § 130 (+)']],
+  '5 Anfechtungsgegner (§ 143 II) (+) A',
+  '6 Anfechtungsfrist (§ 124 I) (+) ein Jahr ab Entdeckung',
+  '7 kein Ausschluss (§ 144) (+)',
+  'TE: wirksame Anfechtung (+) → KV nichtig (§ 142 I)']],
+  'Zwischenergebnis: Anspruch nicht untergegangen (–)']],
+ 'Ergebnis: Anspruch A gegen N aus § 433 II (–)']]]);
+
+const SK_F=TR([['K könnte gegen N einen Anspruch auf Übergabe und Übereignung des Bulli aus § 516 I BGB i. V. m. dem Schenkungsvertrag haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer Schenkungsvertrag',[
+  ['Antrag von K am 10.02. (Anschreiben mit Schenkungsvertrag) (§ 145)',[SH,'Vertragspartner, Gegenstand, Unentgeltlichkeit (+)','Abgabe (+)','Zugang § 130 (+)']],
+  ['Annahme durch N am 17.02. (unterschriebener Vertrag) (§ 147 II)',['eine WE der N liegt nicht vor → Stellvertretung prüfen',
+    SV('Bürgermeister Kluk (K)','N',{au:'(+) „Bürgermeister Kluk“',um:'(+) Briefkopf der Stadt',ge:'(+) § 86 I 2 NKomVG',rg:'(–) nicht erforderlich',d:'(+)'}),
+    'vorbehaltlose Zustimmung (+)','Annahmefrist (+)','Abgabe (+)','Zugang § 130 (+)']],
+  'Einigung (+)','Schenkungsvertrag (+) – Formvorschriften laut Bearbeitungshinweis nicht zu prüfen',
+  'Zwischenergebnis: Anspruch entstanden (+)']],
+ ['<b>II. Anspruch nicht untergegangen?</b>',[['Anfechtung (§ 142 I)',[
+  '1 anfechtbares RG (+) Annahme der N vom 17.02.',
+  ['2 Anfechtungsgrund (+) widerrechtliche Drohung, § 123 I Alt. 2',['Drohung (+) Offenlegung privater Umstände','widerrechtlich (+) Zweck-Mittel-Relation verwerflich']],
+  '3 Kausalität zwischen Drohung und Abgabe der WE (+)',
+  '4 Anfechtungserklärung (§ 143 I) (–) bisher nicht erklärt',
+  'TE: wirksame Anfechtung (–)']],
+  'Zwischenergebnis: Anspruch nicht untergegangen (+)']],
+ '<b>III. Anspruch durchsetzbar?</b> (+)',
+ 'Ergebnis: Anspruch K gegen N aus § 516 I (+)',
+ 'Hinweis für den Vermerk: N kann die Anfechtung noch erklären – innerhalb eines Jahres nach Ende der Zwangslage (§ 124 I, II 1). Dann wäre der Anspruch untergegangen.']]]);
+
+const GUT_SEK=`<p><b>Obersatz:</b> Die Musikhaus Hurtig GmbH (H) könnte gegen die Stadt Neustadt (N) einen Anspruch auf Ersatz der Fahrtkosten in Höhe von 120 € aus § 122 I BGB haben.</p>
+<p><b>I. Anspruch entstanden</b><br>Dazu müsste der Anspruch entstanden sein. Das ist der Fall, wenn die Voraussetzungen des § 122 I BGB erfüllt sind.</p>
+${G('1. Wirksame Anfechtung nach §§ 119, 120 BGB','Es müsste eine Willenserklärung aufgrund der §§ 119, 120 BGB wirksam angefochten worden sein.','','N hat ihre Annahmeerklärung vom 05.06. wegen eines Erklärungsirrtums gem. § 119 I Alt. 2 BGB wirksam angefochten (siehe Primäranspruch).','Eine wirksame Anfechtung nach § 119 BGB liegt vor.')}
+${G('2. Keine Kenntnis des Anfechtungsgegners','Der Anspruch dürfte nicht nach § 122 II BGB ausgeschlossen sein.','Die Ersatzpflicht tritt nicht ein, wenn der Geschädigte den Grund der Anfechtung kannte oder infolge von Fahrlässigkeit nicht kannte (kennen musste).','Der Sachverhalt enthält keine Hinweise darauf, dass H wusste oder hätte wissen müssen, dass N das professionelle Mischpult XCV345 benötigte. N hatte zwar nach dem XCV345 angefragt; H hat jedoch beide Modelle angeboten, sodass die Bestellung des günstigeren Modells für H nicht ungewöhnlich sein musste.','Der Anspruch ist nicht nach § 122 II BGB ausgeschlossen.')}
+${G('3. Schaden','H müsste ein Schaden entstanden sein.','Ein Schaden ist jede unfreiwillige Vermögenseinbuße. Nach § 122 I BGB wird der Vertrauensschaden ersetzt (negatives Interesse: H ist so zu stellen, als hätte sie nie von dem Vertrag gehört), höchstens jedoch bis zur Höhe des Erfüllungsinteresses (positives Interesse: H ist so zu stellen, als wäre der Vertrag ordnungsgemäß erfüllt worden).','H ist nach Kassel gefahren, um das Mischpult zügig liefern zu können, und hat dafür 120 € Fahrtkosten aufgewendet. Diese Einbuße hätte H nicht gehabt, wenn sie nie von dem Vertrag gehört hätte. Hinweise darauf, dass das Erfüllungsinteresse – der Gewinn aus dem Verkauf – unter 120 € liegt, enthält der Sachverhalt nicht.','H ist ein Vertrauensschaden von 120 € entstanden.')}
+${G('4. Kausalität','Der Schaden müsste gerade dadurch entstanden sein, dass H auf die Gültigkeit der Erklärung vertraut hat.',D_KAUSAL,'H ist nur deshalb nach Kassel gefahren, weil sie auf die Wirksamkeit der Bestellung vom 05.06. vertraut hat. Denkt man das Vertrauen hinweg, wären die Fahrtkosten nicht entstanden.','Der Schaden beruht auf dem Vertrauen in die Gültigkeit der Erklärung.')}
+<p><b>Teilergebnis:</b> Der Anspruch ist dem Grunde und der Höhe nach in Höhe von 120 € entstanden.</p>
+<p><b>II. Anspruch nicht untergegangen</b><br>Der Anspruch dürfte nicht untergegangen sein. Rechtsvernichtende Einwendungen sind nicht ersichtlich. Der Anspruch ist nicht untergegangen.</p>
+<p><b>III. Anspruch durchsetzbar</b><br>Der Anspruch müsste durchsetzbar sein. Rechtshemmende Einwendungen sind nicht ersichtlich. Der Anspruch ist durchsetzbar.</p>
+<p><b>Ergebnis:</b> H hat gegen N einen Anspruch auf Ersatz der Fahrtkosten in Höhe von 120 € aus § 122 I BGB.</p>`;
+
+const SKIZZE_SEK=TR([['H könnte gegen N einen Anspruch auf Ersatz der Fahrtkosten i. H. v. 120 € aus § 122 I BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b>',[
+  '1 wirksame Anfechtung nach §§ 119, 120 (+) Erklärungsirrtum § 119 I Alt. 2, siehe Primäranspruch',
+  '2 keine Kenntnis / kein Kennenmüssen des Anfechtungsgrundes, § 122 II (+)',
+  '3 Schaden (+) Vertrauensschaden 120 € Fahrtkosten; Erfüllungsinteresse nicht erkennbar niedriger',
+  '4 Kausalität (+)',
+  'Zwischenergebnis: Anspruch entstanden (+) i. H. v. 120 €']],
+ '<b>II. Anspruch nicht untergegangen?</b> (+) keine rechtsvernichtenden Einwendungen',
+ '<b>III. Anspruch durchsetzbar?</b> (+) keine rechtshemmenden Einwendungen',
+ 'Ergebnis: Anspruch H gegen N aus § 122 I (+) i. H. v. 120 €']]]);
+
+const VERMERK_LENA=`<div class="doc"><div class="hd"><span>FD Recht · AZ: xyz</span><span>14.06.20..</span></div>
+<b>Vermerk</b><br><b>Kauf eines Mischpultes bei der Musikhaus Hurtig GmbH</b><br>hier: Fehlbestellung vom 05.06.20.. und Ersatz der Fahrtkosten<br><br>
+<b>1. Mischpult „Roland XCV245“: keine Abnahme und keine Zahlung</b><br>Die Stadt Neustadt muss das Mischpult „Roland XCV245“ weder abnehmen noch bezahlen. Zwar ist durch die Bestellung von Frau Carl vom 05.06.20.. zunächst ein wirksamer Kaufvertrag zustande gekommen. Frau Carl hat sich bei der Bestellung jedoch vertippt (Erklärungsirrtum, § 119 I Alt. 2 BGB). Mit ihrem Anruf bei Herrn Hurtig am 10.06.20.. hat sie den Vertrag rechtzeitig angefochten. Der Kaufvertrag ist damit von Anfang an nichtig (§ 142 I BGB). Die Firma Hurtig hat keinen Anspruch auf den Kaufpreis von 4.000 € netto abzüglich 20 % Rabatt.<br><br>
+<b>2. Fahrtkosten: Ersatz von 120 €</b><br>Die Firma Hurtig hat auf die Wirksamkeit der Bestellung vertraut und ist deshalb zu ihrem Großhändler nach Kassel gefahren. Diesen Vertrauensschaden muss die Stadt ersetzen (§ 122 I BGB). Es wird empfohlen, die Fahrtkosten von 120 € gegen Vorlage eines Nachweises zu erstatten.<br><br>
+<b>3. Konzert am 25.06.20..</b><br>Es besteht kein Vertrag über das benötigte Mischpult „Roland XCV345“. Damit das Konzert stattfinden kann, sollte der FD Kultur das XCV345 umgehend neu bestellen. Die Bewilligung des Bürgermeisters über 8.000 € reicht dafür aus (Angebot Hurtig: 7.500 € netto abzüglich 20 % Rabatt). Frau Carl kann diesen Vertrag im Rahmen ihrer Vollmacht (bis 10.000 €) selbst abschließen. Wegen der kurzen Zeit bis zum Konzert sollte die Lieferzeit vorab telefonisch geklärt werden.<br><br>
+Unterschrift<br><br>1. Umlauf an Frau Carl, FD Kultur, z. w. V.<br>2. z. d. A.</div>`;
+
+M2.sections.push(
+{id:'m2-s7',part:'Teil B · Gruppenarbeit',title:'Gruppenarbeit: Sechs Anfechtungsfälle',html:`
+<p class="lead">Im Fall Lena hat die Stadt wegen eines Erklärungsirrtums angefochten. Das BGB kennt aber noch weitere Anfechtungsgründe. In der Gruppenarbeit bearbeitet jede Gruppe einen Fall aus der Stadt Neustadt und stellt ihn anschließend vor.</p>
+<h2>So geht ihr vor</h2>
+<div class="flow">
+<div class="fl" style="border-color:var(--s1)"><b>① Fall lesen</b>Ladet euer Fallmaterial herunter und erfasst den Sachverhalt (Chronologie, W-Fragen).</div><div class="arrow">→</div>
+<div class="fl" style="border-color:var(--s2)"><b>② Lösungsskizze</b>Antrag und Annahme mit Stellvertretung auf Seiten der Stadt, dann die Anfechtung unter Stufe II.</div><div class="arrow">→</div>
+<div class="fl" style="border-color:var(--s3)"><b>③ Gutachten</b>Formuliert eure Skizze mit der 4-Schritt-Methode aus.</div><div class="arrow">→</div>
+<div class="fl" style="border-color:var(--s4)"><b>④ Einreichen &amp; präsentieren</b>Ladet Lösungsskizze und Gutachten in <b>LearningView</b> hoch und stellt euren Fall vor.</div></div>
+<div class="box achtung"><span class="bt">Bearbeitungshinweis für alle Fälle</span>Die Stellvertretung auf Seiten der Vertragspartner kann als gegeben angenommen werden. Prüft die Stellvertretung auf Seiten der Stadt dort, wo sie stattfindet – im Antrag <b>oder</b> in der Annahme.<br>Fall D: Herr Peters hatte die Bestellung exakt nach der Vorgabe von Frau Winkelmeier zu übermitteln; ein eigener Entscheidungsspielraum bestand nicht.<br>Fall F: Formvorschriften sind nicht zu prüfen.</div>
+<div class="box info"><span class="bt">Hilfen</span><a href="#m2-s3">Prüfschema Stellvertretung</a> · <a href="#m2-s4">Prüfschema Anfechtung und Übersicht der Anfechtungsgründe</a> · <a href="#m0-s6">Checkliste zur Bewertung eines Gutachtens</a></div>
+<h2>Die Fälle zum Download</h2>
+<div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+${CASECARD('Fall A','Sitzsäcke','Muss die Stadt zehn Sitzsäcke abnehmen, obwohl Herr Gerken nur einen bestellen wollte?','LS2_Fall_A_Erklaerungsirrtum.pdf',5)}
+${CASECARD('Fall B','Ein Dutzend Kies','Muss die Stadt zwölf Tonnen Kies bezahlen, obwohl Herr Droste „ein Dutzend“ für sechs hielt?','LS2_Fall_B_Inhaltsirrtum.pdf',5)}
+${CASECARD('Fall C','Springpferde','Muss die Stadt das Gemälde abnehmen, obwohl es nicht von dem erwarteten Maler stammt?','LS2_Fall_C_Eigenschaftsirrtum.pdf',4)}
+${CASECARD('Fall D','Kopierpapier','Muss die Stadt 50 statt 15 Packeinheiten Kopierpapier bezahlen?','LS2_Fall_D_Uebermittlungsirrtum.pdf',6)}
+${CASECARD('Fall E','Tachostand','Muss die Stadt das Straßenmeistereifahrzeug mit manipuliertem Kilometerstand bezahlen?','LS2_Fall_E_arglistige_Taeuschung.pdf',4)}
+${CASECARD('Fall F','Der Bulli','Muss die Stadt den Bulli an das Kinderheim herausgeben, obwohl der Bürgermeister unter Druck unterschrieben hat?','LS2_Fall_F_widerrechtliche_Drohung.pdf',4)}</div>
+<h2>Lösungsskizzen zum Vergleich</h2>
+<p>Öffnet die Lösungsskizze zu eurem Fall erst, wenn ihr eure eigene Skizze fertig habt. Vergleicht Prüfungsreihenfolge, Normen und Teilergebnisse und korrigiert eure Skizze, <b>bevor</b> ihr das Gutachten schreibt.</p>
+${SOL('Fall A – Sitzsäcke (Erklärungsirrtum)','Herr Gerken bestellt am 01.02. zehn Sitzsäcke, wollte aber nur einen zur Probe. Die Bestellbestätigung geht am 06.02. ein; dabei bemerkt er den Fehler. Erst am 26.02. schreibt er an den Händler.',SK_A)}
+${SOL('Fall B – Ein Dutzend Kies (Inhaltsirrtum)','Herr Droste bestellt „1 Dutzend“ Tonnen Kies und meint damit sechs Tonnen. Nach der Lieferung von zwölf Tonnen schreibt er sofort an den Händler.',SK_B)}
+${SOL('Fall C – Springpferde (Eigenschaftsirrtum)','Herr Groh nimmt das Angebot über das Gemälde an, weil er es für ein Werk von Frank Mark hält. Bei der Lieferung stellt sich heraus, dass es von Van Pogh stammt. Er „tritt“ noch am selben Tag „zurück“.',SK_C)}
+${SOL('Fall D – Kopierpapier (Übermittlungsirrtum)','Frau Winkelmeier beauftragt Herrn Peters per E-Mail, genau 15 Packeinheiten zu bestellen. Peters bestellt 50. Nach der Lieferung schreibt Frau Winkelmeier an den Händler.',SK_D)}
+${SOL('Fall E – Tachostand (arglistige Täuschung)','Das Autohaus bietet ein Fahrzeug mit „60.000 km“ an; tatsächlich ist es 360.000 km gelaufen. Nach einem Video schreibt Herr Früh noch am selben Tag an das Autohaus.',SK_E)}
+${SOL('Fall F – Der Bulli (widerrechtliche Drohung)','Das Kinderheim droht dem Bürgermeister mit der Offenlegung privater Umstände. Er unterschreibt den Schenkungsvertrag über den Bulli, hat ihn aber bisher nicht angefochten.',SK_F)}
+<div class="box merke"><span class="bt">Das nehmt ihr aus den Präsentationen mit</span>Nicht jeder Irrtum führt zum Ziel: In <b>Fall A</b> scheitert die Anfechtung an der Frist (§ 121 I), in <b>Fall F</b> fehlt bisher die Anfechtungserklärung. Und in Fall D ist Herr Peters kein Vertreter, sondern <b>Bote</b> – deshalb gilt § 120.</div>
+<h2>Kurzcheck nach der Gruppenarbeit</h2>
+<div class="w" data-w="m2-sort-gruppen"></div>`},
+
+{id:'m2-s8',part:'Teil C · Sekundäranspruch',title:'Der Sekundäranspruch: Schadensersatz nach § 122 BGB',html:`
+<p class="lead">Herr Hurtig hat den Kaufpreis nicht bekommen – aber er ist umsonst nach Kassel gefahren. Wer wegen eines Irrtums anficht, muss dem anderen den Schaden ersetzen, den dieser im Vertrauen auf die Erklärung erlitten hat.</p>
+<div class="box info"><span class="bt">Primär- und Sekundäranspruch</span>Der <b>Primäranspruch</b> ist der Anspruch auf die eigentliche Leistung aus dem Vertrag (hier: Kaufpreis, § 433 II BGB). Ein <b>Sekundäranspruch</b> tritt an seine Stelle oder kommt hinzu, wenn etwas schiefgegangen ist – meist ein Anspruch auf Schadensersatz.</div>
+<h2>Voraussetzungen des § 122 BGB</h2>
+${TR([['Schadensersatz nach Anfechtung (§ 122 I BGB)',[
+ '1 wirksame Anfechtung nach §§ 119, 120 BGB (oder Nichtigkeit nach § 118 BGB)',
+ '2 kein Ausschluss nach § 122 II: der Geschädigte kannte den Anfechtungsgrund nicht und musste ihn auch nicht kennen',
+ '3 Schaden: Vertrauensschaden, begrenzt durch das Erfüllungsinteresse',
+ '4 Kausalität: der Schaden beruht auf dem Vertrauen in die Gültigkeit der Erklärung']]])}
+<div class="box achtung"><span class="bt">Nicht bei § 123!</span>Wer wegen <b>arglistiger Täuschung</b> oder <b>widerrechtlicher Drohung</b> anficht, muss keinen Schaden ersetzen. § 122 BGB nennt nur die §§ 118, 119 und 120 BGB – der Täuschende oder Drohende verdient keinen Schutz.</div>
+<h2>Negatives und positives Interesse</h2>
+<div class="card"><svg viewBox="0 0 860 250" width="100%" role="img" aria-label="Negatives und positives Interesse" style="font-family:Plus Jakarta Sans,sans-serif"><g font-size="13">
+<rect x="20" y="20" width="390" height="210" rx="14" fill="#eaf1fe" stroke="#2563eb" stroke-width="2"/><text x="215" y="50" text-anchor="middle" font-weight="700" font-size="16" fill="#10273d">Negatives Interesse</text><text x="215" y="70" text-anchor="middle" fill="#2563eb" font-weight="700">= Vertrauensschaden</text>
+<text x="215" y="102" text-anchor="middle" fill="#10273d">„So stellen, als hätte man</text><text x="215" y="120" text-anchor="middle" fill="#10273d">nie von dem Vertrag gehört.“</text>
+<rect x="85" y="146" width="260" height="62" rx="10" fill="#fff" stroke="#2563eb"/><text x="215" y="170" text-anchor="middle" fill="#10273d">Lena-Fall: Fahrt nach Kassel</text><text x="215" y="192" text-anchor="middle" font-weight="700" fill="#10273d">120 €</text>
+<rect x="450" y="20" width="390" height="210" rx="14" fill="#e7f6ee" stroke="#1f9d5c" stroke-width="2"/><text x="645" y="50" text-anchor="middle" font-weight="700" font-size="16" fill="#10273d">Positives Interesse</text><text x="645" y="70" text-anchor="middle" fill="#13703f" font-weight="700">= Erfüllungsinteresse</text>
+<text x="645" y="102" text-anchor="middle" fill="#10273d">„So stellen, als wäre der Vertrag</text><text x="645" y="120" text-anchor="middle" fill="#10273d">ordnungsgemäß erfüllt worden.“</text>
+<rect x="515" y="146" width="260" height="62" rx="10" fill="#fff" stroke="#1f9d5c"/><text x="645" y="170" text-anchor="middle" fill="#10273d">Lena-Fall: entgangener Gewinn</text><text x="645" y="192" text-anchor="middle" font-weight="700" fill="#10273d">nicht erkennbar niedriger</text>
+<text x="430" y="132" text-anchor="middle" font-size="22" font-weight="700" fill="#c27803">≤</text></g></svg>
+<p class="mini" style="margin:6px 0 0">Ersetzt wird das negative Interesse – aber <b>höchstens</b> bis zur Höhe des positiven Interesses. Der Geschädigte soll durch die Anfechtung nicht besser stehen, als wenn der Vertrag erfüllt worden wäre.</p></div>
+<div class="w" data-w="m2-quiz-122"></div>
+<h2>Lösungsskizze und Gutachten</h2>
+<div class="box merke"><span class="bt">Obersatz im Konjunktiv</span>Die Musikhaus Hurtig GmbH (H) <b>könnte</b> gegen die Stadt Neustadt (N) einen Anspruch auf Ersatz der Fahrtkosten in Höhe von 120 € aus § 122 I BGB haben.</div>
+<div class="w" data-w="m2-write-sek-skizze"></div>
+<div class="w" data-w="m2-write-sek-gut"></div>`},
+
+{id:'m2-s9',part:'Teil C · Sekundäranspruch',title:'Vermerk an den FD Kultur',html:`
+<p class="lead">Frau Carl hat drei Fragen gestellt. Jetzt kennst du alle Antworten. Schreibe ihr einen Vermerk im Urteilsstil – Ergebnis zuerst, verständlich, Normen nur sparsam.</p>
+<div class="box info"><span class="bt">Gruppenabgabe in LearningView</span>Erstellt den Vermerk in eurer Gruppe und ladet ihn in <b>LearningView</b> hoch.</div>
+<table class="t"><tr><th>Frage von Frau Carl</th><th>Was gehört in die Antwort?</th></tr>
+<tr><td>Muss ich das Mischpult annehmen und bezahlen?</td><td>Ergebnis des Primäranspruchs mit kurzer Begründung (Erklärungsirrtum, rechtzeitige Anfechtung, Nichtigkeit).</td></tr>
+<tr><td>Was ist mit den 120 €?</td><td>Ergebnis des Sekundäranspruchs: Ersatz des Vertrauensschadens.</td></tr>
+<tr><td>Was wird aus unserem Konzert?</td><td>Praktische Empfehlung: Das richtige Mischpult muss neu bestellt werden. Reicht die Bewilligung? Wer darf bestellen?</td></tr></table>
+<div class="w" data-w="m2-write-vermerk"></div>`}
+);
+
+/* ================= MODUL 2: Teil D (§§ 177–179), Vertiefung, Abschluss, Widgets, Ziele ================= */
+function EX(tag,title,sv,q,sol){return `<div class="card"><span class="tag">${tag}</span> <b style="font-family:Fraunces,serif;font-size:1.08rem;color:var(--navy)">${title}</b><p style="margin:.6em 0">${sv}</p><p><b>Frage:</b> ${q}</p><details class="reveal"><summary><b>✓ Lösungsskizze<span class="sh"> anzeigen</span></b> <span class="mini">(erst nach deiner eigenen Skizze öffnen)</span></summary><div style="margin-top:10px">${sol}</div></details></div>`;}
+
+const SK_TERRIER=TR([['G könnte gegen X einen Anspruch auf Ersatz der Fahrtkosten i. H. v. 60 € aus § 179 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b>',[
+  '1 Vertragsschluss durch X als Vertreter im Namen des Z (+) KV über den Terrier „Tony“ für 300 €',
+  ['2 ohne Vertretungsmacht (+)',['gesetzliche Vollmacht (–)','Innenvollmacht, § 167 I Alt. 1 (–)','Außenvollmacht, § 167 I Alt. 2 (–)']],
+  '3 Genehmigung durch Z verweigert, § 177 I (+)',
+  '4 kein Ausschluss nach § 179 III: G kannte den Mangel nicht und musste ihn nicht kennen (+)',
+  '5 X kannte den Mangel nicht → Haftung nur nach § 179 II (Vertrauensschaden)',
+  ['6 Schaden (+)',['negatives Interesse: 60 € Fahrtkosten','positives Interesse: 50 € (Wert 350 € – Kaufpreis 300 €)','→ Begrenzung: ersetzt werden höchstens 50 €']],
+  '7 Kausalität (+)',
+  'Zwischenergebnis: Anspruch entstanden (+) i. H. v. 50 €']],
+ '<b>II. Anspruch nicht untergegangen?</b> (+)',
+ '<b>III. Anspruch durchsetzbar?</b> (+)',
+ 'Ergebnis: Anspruch G gegen X aus § 179 II (+) – aber nur i. H. v. 50 €']]]);
+
+M2.sections.push(
+{id:'m2-s10',part:'Teil D · Vertreter ohne Vertretungsmacht',title:'Vertreter ohne Vertretungsmacht (§§ 177–179 BGB)',html:`
+<p class="lead">Im Fall Lena hatte Frau Carl Vertretungsmacht. Was aber, wenn jemand im fremden Namen handelt, ohne dazu berechtigt zu sein? Dann prüfst du bei Punkt 4 der Stellvertretung „Vertretungsmacht (–)“ – und landest bei den §§ 177 bis 179 BGB.</p>
+<div class="flow">
+<div class="fl" style="border-color:var(--amber)"><b>§ 177 I</b>Der Vertrag ist <b>schwebend unwirksam</b>. Seine Wirksamkeit hängt von der Genehmigung des Vertretenen ab.</div><div class="arrow">→</div>
+<div class="fl" style="border-color:var(--green)"><b>Genehmigung (§ 184 I)</b>Der Vertrag wird <b>rückwirkend wirksam</b> – so, als hätte der Vertreter von Anfang an Vertretungsmacht gehabt.</div><div class="arrow">→</div>
+<div class="fl" style="border-color:var(--red)"><b>Verweigerung</b>Der Vertrag ist <b>endgültig unwirksam</b>. Der Vertragspartner kann sich an den Vertreter halten (§ 179).</div></div>
+<h2>Was kann der Vertragspartner während des Schwebezustands tun?</h2>
+<table class="t"><tr><th style="width:34%">Norm</th><th>Inhalt</th></tr>
+<tr><td><b>Aufforderung zur Genehmigung</b> (§ 177 II)</td><td>Der Vertragspartner fordert den Vertretenen zur Erklärung auf. Dann kann die Genehmigung <b>nur noch ihm gegenüber</b> erklärt werden; eine vorher gegenüber dem Vertreter erklärte Genehmigung oder Verweigerung wird unwirksam. Die Genehmigung ist nur <b>bis zum Ablauf von zwei Wochen</b> nach Empfang der Aufforderung möglich – <b>Schweigen gilt als Verweigerung</b>.</td></tr>
+<tr><td><b>Widerruf</b> (§ 178)</td><td>Bis zur Genehmigung kann der Vertragspartner den Vertrag widerrufen – <b>außer</b>, er kannte den Mangel der Vertretungsmacht bei Vertragsschluss.</td></tr></table>
+<div class="box merke"><span class="bt">Parallele zu LS 1</span>Kommt dir das bekannt vor? Bei Minderjährigen regeln die §§ 108, 109 BGB genau dasselbe: schwebende Unwirksamkeit, Aufforderung mit Zwei-Wochen-Frist, Widerruf des Vertragspartners.</div>
+<h2>Die Haftung des Vertreters (§ 179 BGB)</h2>
+<table class="t"><tr><th>Fall</th><th>Rechtsfolge</th></tr>
+<tr><td><b>§ 179 I:</b> Der Vertreter <b>kannte</b> den Mangel seiner Vertretungsmacht.</td><td>Der Vertragspartner kann nach seiner Wahl <b>Erfüllung</b> oder <b>Schadensersatz</b> (positives Interesse) verlangen.</td></tr>
+<tr><td><b>§ 179 II:</b> Der Vertreter <b>kannte</b> den Mangel <b>nicht</b>.</td><td>Er ersetzt nur den <b>Vertrauensschaden</b> (negatives Interesse) – höchstens bis zur Höhe des Erfüllungsinteresses.</td></tr>
+<tr><td><b>§ 179 III:</b> Der Vertragspartner kannte den Mangel oder musste ihn kennen – oder der Vertreter war beschränkt geschäftsfähig (ohne Zustimmung seines gesetzlichen Vertreters).</td><td>Der Vertreter <b>haftet nicht</b>.</td></tr></table>
+<div class="w" data-w="m2-quiz-177"></div>
+<h2>Übungsfall: Der Terrier „Tony“</h2>
+<div class="card"><p style="margin-top:0">X denkt zu Unrecht, er sei durch Z beauftragt worden, dessen Terrier „Tony“ zu veräußern. Er schließt mit dem bezüglich der Vertretungsmacht gutgläubigen G – der das Tier kennt – im Namen des Z einen entsprechenden Kaufvertrag. Hierin wird vereinbart, dass der Kaufpreis für den 350 € werten Hund 300 € betragen soll. Als G den Terrier bei Z abholen will, stellt sich der Irrtum des X heraus. Z verweigert empört die Übereignung von „Tony“. G wendet sich an X und verlangt Ersatz der tatsächlich für die Fahrt zu Z entstandenen Fahrtkosten in Höhe von 60 €.</p>
+<p style="margin-bottom:0"><b>Fragen:</b> ① Hätte Z den Terrier an G übergeben müssen? ② Hat G Anspruch auf Ersatz der geforderten Fahrtkosten?</p></div>
+<div class="w" data-w="m2-write-terrier1"></div>
+<div class="w" data-w="m2-write-terrier2"></div>`},
+
+{id:'m2-s11',part:'Abschluss',title:'Vertiefung: Übungsfälle',html:`
+<p class="lead">Zum Abschluss von LS 2 wiederholst du alles aus LS 1 und LS 2 an kurzen Fällen. Erstelle zu jedem Fall eine Lösungsskizze und vergleiche dann.</p>
+<div class="box info"><span class="bt">Tipp</span>Bei diesen Fällen geht es nicht um die Stadt. Die Stellvertretung prüfst du hier dort, wo sie im Fall vorkommt.</div>
+<h2>Übungen 1</h2>
+${EX('Fall 1','Der Strandkorb','Der Neureich N interessiert sich für einen aufblasbaren „Strandkorb“. Er bittet seinen Freund F, für ihn beim Händler H einen solchen zu erwerben. In der Auswahl soll F frei sein. F begibt sich zu H und lässt sich verschiedene Modelle vorführen. Schließlich entscheidet er sich im Namen des N für ein grellgelbes Modell, das H anschließend gegen Rechnung an N liefert. N gefällt das Modell nun gar nicht und er verlangt von H, das „hässliche Stück“ wieder mitzunehmen; bezahlen werde er für so etwas sicher nicht.','Hat H Anspruch auf Kaufpreiszahlung?',
+TR([['H könnte gegen N einen Anspruch auf Zahlung des Kaufpreises aus § 433 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer KV',['Einigung zwischen F und H über das grellgelbe Modell (+)',
+   SV('F','N',{we:'(+) F ist in der Auswahl frei',au:'(+) „im Namen des N“',um:'(+)',rg:'(+) Innenvollmacht, § 167 I Alt. 1',d:'(+) Auswahl war F überlassen'}),
+   'KV zwischen H und N (+)']],
+ ['<b>II. Anspruch nicht untergegangen?</b>',[['Anfechtung (§ 142 I)',['Anfechtungsgrund (–) N gefällt das Modell nicht – das ist ein unbeachtlicher <b>Motivirrtum</b>; F hat genau das Modell gewählt, das er wollte (§ 166 I)']],'Zwischenergebnis: Anspruch nicht untergegangen (+)']],
+ '<b>III. Anspruch durchsetzbar?</b> (+)','Ergebnis: Anspruch H gegen N aus § 433 II (+)']]]))}
+${EX('Fall 2','In Law We Trust','Der aufmerksame A erblickt im Second-Hand-Geschäft des G ein T-Shirt mit dem Aufdruck „In Law We Trust“ für 25,00 €, das er sofort im Namen des mit ihm befreundeten Sammlers S kauft. G schickt das Shirt – wie von A erwünscht – mit Rechnung an S. Dieser ist empört. Gegenüber A stellt er klar, er sei mit dem geschlossenen Vertrag nicht einverstanden. Kurz darauf meldet sich der zwischenzeitlich bezüglich der Wirksamkeit des Vertrages unsicher gewordene G bei S und verlangt dessen Zustimmung zum Vertrag. Nach langen Diskussionen mit A erklärt S gegenüber G nach drei Wochen die Genehmigung.','Hat G Anspruch auf Kaufpreiszahlung?',
+TR([['G könnte gegen S einen Anspruch auf Zahlung des Kaufpreises von 25 € aus § 433 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer KV',['eine WE des S liegt nicht vor → Stellvertretung prüfen',
+   SV('A','S',{au:'(+) „im Namen des S“',um:'(+)',rg:'(–) keine Vollmacht',stop:1}),
+   '→ KV schwebend unwirksam (§ 177 I)',
+   ['Genehmigung durch S?',['Verweigerung gegenüber A – durch die Aufforderung des G unwirksam geworden (§ 177 II 1 Hs. 2)','Genehmigung gegenüber G erst nach drei Wochen – Zwei-Wochen-Frist abgelaufen (§ 177 II 2) (–)','→ Genehmigung gilt als verweigert']],
+   'KV endgültig unwirksam (–)']],
+ 'Ergebnis: Anspruch G gegen S aus § 433 II (–)']]]))}
+${EX('Fall 3','Das Geburtstagsgeld','Anlässlich seines zwölften Geburtstages erhält Z von seiner Tante 50,00 € bar mit den Worten „Kauf dir was Schönes davon.“ Die Eltern des Z sind damit einverstanden. Gleich im Anschluss an die Kaffeetafel verschwindet Z mit dem Geld und kauft beim Händler S ein Computerspiel, das erst ab 18 Jahren freigegeben ist. An der Kasse bezahlt er bei S mit dem geschenkten Geld. Als er damit nach Hause kommt, sind seine Eltern entsetzt und rufen unmittelbar den S an: Z bringe das Spiel zurück, S solle ihm das Geld erstatten.','Hat S Anspruch auf Kaufpreiszahlung?',
+TR([['S könnte gegen Z einen Anspruch auf Zahlung des Kaufpreises aus § 433 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer KV',['Antrag (+) und Annahme (+)','Einigung (+)',
+   ['Wirksamkeit: Z ist beschränkt geschäftsfähig (§ 106) (+)',['lediglich rechtlicher Vorteil (§ 107) (–) Pflicht zur Kaufpreiszahlung','ausdrückliche Einwilligung (–)',
+     ['Einwilligung nach § 110',['Leistung mit eigenen Mitteln bewirkt (+)','Mittel zu diesem Zweck oder zur freien Verfügung überlassen (–) Der Kauf eines Spiels ab 18 Jahren ist vom Einverständnis der Eltern nicht gedeckt']],
+     'Genehmigung (§ 108 I) (–) die Eltern lehnen sofort ab']],
+   'KV unwirksam (–)']],
+ 'Ergebnis: Anspruch S gegen Z aus § 433 II (–)']]]))}
+${EX('Fall 4','Der Feuerwehrwagen','Jurastudent J kauft aufgrund des Angebots des windigen Gebrauchtwagenhändlers H einen alten Feuerwehrwagen, nachdem dieser wahrheitswidrig versichert hat, das Auto habe eine Fahrleistung von 50.000 km. Tatsächlich ist das Fahrzeug bereits 150.000 km gelaufen. J bemerkt dies, nachdem er den Wagen erhalten hat. Er denkt kurz über eine Anfechtung nach, verlangt dann aber von H den Einbau eines Motors mit einer der Anpreisung entsprechenden Laufleistung. H tut, wie ihm geheißen. Als H nach dem Motortausch Zahlung fordert, erklärt J die Anfechtung wegen arglistiger Täuschung, weil er nicht mehr an dem Wagen interessiert ist.','Hat H gegen J Anspruch auf Kaufpreiszahlung?',
+TR([['H könnte gegen J einen Anspruch auf Zahlung des Kaufpreises aus § 433 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b>',['Antrag durch H (+), Annahme durch J (+)','KV (+)']],
+ ['<b>II. Anspruch nicht untergegangen?</b>',[['Anfechtung (§ 142 I)',['anfechtbares RG (+)','Anfechtungsgrund: arglistige Täuschung, § 123 I Alt. 1 (+)','Kausalität (+)','Anfechtungserklärung (§ 143 I) (+)','Anfechtungsgegner (§ 143 II) (+)','Anfechtungsfrist (§ 124 I) (+)','kein Ausschluss (§ 144 I) (–) J hat den Vertrag in Kenntnis der Täuschung <b>bestätigt</b>, indem er den Motortausch verlangt hat','TE: wirksame Anfechtung (–)']],'Zwischenergebnis: Anspruch nicht untergegangen (+)']],
+ '<b>III. Anspruch durchsetzbar?</b> (+)','Ergebnis: Anspruch H gegen J aus § 433 II (+)']]]))}
+<h2>Übungen 2</h2>
+${EX('Fall 1','Die Wärmflasche','Dem Sammler S liegt ein schriftliches Angebot des V vom 03.01. vor, der ein von S lange ersehntes Wärmflaschen-Exemplar für 100 € verkaufen möchte. V hat das Angebot bis zum 15.01. befristet. Versuche des S, am 15.01. telefonisch mit V Kontakt aufzunehmen, scheitern. Deshalb wirft er gegen 21:00 Uhr eine schriftliche Annahmeerklärung in den Briefkasten des V. Am 16.01. nimmt V vormittags den Brief zur Kenntnis. Sofort spricht er S auf den Anrufbeantworter: „Leider hast du die Frist versäumt. Ich schicke dir die Wärmflasche, will jetzt aber 120 € haben.“ Er übersendet die Wärmflasche, S erhält sie bald darauf und hört auch die Nachricht ab. Er ruft V an und erklärt: „Ich will das Stück auf jeden Fall behalten.“','Hat V gegen S Anspruch auf einen Kaufpreis i. H. v. 120 €?',
+TR([['V könnte gegen S einen Anspruch auf Zahlung von 120 € aus § 433 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer KV',[
+  ['Antrag des V vom 03.01. über 100 €, befristet bis 15.01. (§§ 145, 148) (+)',['Zugang (+)']],
+  ['Annahme durch S',['Zugang § 130 (–) am 15.01. um 21:00 Uhr ist bei einer Privatperson nicht mehr mit Kenntnisnahme zu rechnen → Zugang erst am 16.01.','Annahmefrist (§ 148) (–)','→ Antrag erloschen (§ 146); verspätete Annahme = neuer Antrag des S über 100 € (§ 150 I)']],
+  ['Annahme durch V?',['V will 120 € → Annahme unter Änderung = Ablehnung verbunden mit neuem Antrag über 120 € (§ 150 II)','Zugang (+) Nachricht auf dem Anrufbeantworter']],
+  ['Annahme durch S am Telefon (+)',['vorbehaltlose Zustimmung (+) „auf jeden Fall behalten“','Zugang (+) vernommen']],
+  'Einigung über 120 € (+)','KV (+)']],
+ '<b>II.</b> und <b>III.</b> (+)','Ergebnis: Anspruch V gegen S aus § 433 II (+) i. H. v. 120 €']]]))}
+${EX('Fall 2','Der Roller auf Raten','Als der 16-jährige X erfährt, dass die Zweirad-Händlerin H gebrauchte Roller per Ratenzahlung verkauft, schließt er mit H einen Vertrag über einen bestimmten Roller gegen Zahlung von 70 € monatlich und mit einer Laufzeit von einem Jahr. Seiner Mutter M erzählt X, er habe das Zweirad von seinem Freund F geliehen. In der Folgezeit zahlt X pünktlich von seinem Taschengeld. Erst nach sechs Monaten erfährt M die wahren Umstände. Gegenüber X stellt sie sofort klar, sie sei mit dem Vertrag nicht einverstanden. Kurz darauf meldet sich die unsicher gewordene H bei M und verlangt deren Zustimmung. Nach langen Diskussionen erklärt M gegenüber H nach drei Wochen die Genehmigung.','Hat H einen Anspruch auf Zahlung der nächsten Rate gegen X?',
+TR([['H könnte gegen X einen Anspruch auf Zahlung der nächsten Rate aus § 433 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer KV',['Antrag durch H (+), Annahme durch X (+)','Einigung (+)',
+   ['Wirksamkeit: X ist beschränkt geschäftsfähig (§ 106) (+)',['lediglich rechtlicher Vorteil (§ 107) (–)','ausdrückliche Einwilligung (–)','§ 110 (–) die Leistung ist bei Ratenzahlung noch nicht vollständig bewirkt',
+     ['Genehmigung (§ 108 I)',['Verweigerung gegenüber X – durch die Aufforderung der H unwirksam geworden (§ 108 II 1 Hs. 2)','Genehmigung gegenüber H erst nach drei Wochen – Zwei-Wochen-Frist abgelaufen (§ 108 II 2) (–)','→ Genehmigung gilt als verweigert']]]],
+   'KV endgültig unwirksam (–)']],
+ 'Ergebnis: Anspruch H gegen X (–)']]]))}
+${EX('Fall 3','Das Grundstück','Onkel O verkauft seinem Neffen N ein Grundstück. Der Vertrag wird über 50.000 € notariell beurkundet. Tatsächlich haben O und N einen Kaufpreis von 120.000 € vereinbart; den niedrigeren Preis ließen sie beurkunden, damit N weniger Grunderwerbsteuer zahlen muss. Nachdem die Auflassung erfolgt und N als neuer Eigentümer im Grundbuch eingetragen ist, fordert O die vereinbarten 120.000 €. N beruft sich auf die notarielle Beurkundung und will nur 50.000 € zahlen.','Hat O gegen N einen Kaufpreisanspruch i. H. v. 120.000 €?',
+TR([['O könnte gegen N einen Anspruch auf Zahlung von 120.000 € aus § 433 II BGB haben.',[
+ ['<b>Vorab: beurkundeter Vertrag über 50.000 €</b>',['Scheingeschäft (§ 117 I) (+) beide wollten diesen Preis nicht','→ nichtig']],
+ ['<b>I. Anspruch entstanden?</b> – wirksamer KV über 120.000 € (verdecktes Geschäft, § 117 II)',['Einigung über 120.000 € (+)',
+   ['Formmangel (§ 125 S. 1)',['notarielle Beurkundung erforderlich (§ 311b I 1) (+)','nicht beurkundet (+) → zunächst nichtig','Heilung durch Auflassung und Eintragung ins Grundbuch (§ 311b I 2) (+)']],
+   'KV über 120.000 € wirksam (+)']],
+ '<b>II.</b> und <b>III.</b> (+)','Ergebnis: Anspruch O gegen N aus § 433 II (+) i. H. v. 120.000 €']]]))}
+<h2>Zusatzaufgabe</h2>
+${EX('Zusatz','I Survived Law Studies','Der aufmerksame A erblickt im Second-Hand-Geschäft des G ein T-Shirt mit dem Aufdruck „I Survived Law Studies“, das er sofort im Namen des mit ihm befreundeten Sammlers S für 25 € kauft. G, der bei Vertragsschluss wusste, dass A keine Vertretungsmacht hat, schickt das Shirt – wie von A erwünscht – mit Rechnung an S. Weil S nicht direkt reagiert, wendet sich G an seinen Rechtsanwalt R. Dieser rät G, baldigst eine Zustimmung des S einzuholen. Also fordert G den S zur Genehmigung auf. Während G wartet, bietet ein anderer Kunde spontan 100 € für das T-Shirt. R rät G, doch einfach den Vertrag zu widerrufen und das T-Shirt zurückzufordern. Also erklärt G gegenüber A den Widerruf. Zwölf Tage nach der Aufforderung erklärt S die Genehmigung.','Hat G gegen S einen Anspruch auf Zahlung des Kaufpreises von 25 €?',
+TR([['G könnte gegen S einen Anspruch auf Zahlung von 25 € aus § 433 II BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer KV',['eine WE des S liegt nicht vor → Stellvertretung prüfen',
+   SV('A','S',{au:'(+) „im Namen des S“',um:'(+)',rg:'(–) keine Vollmacht',stop:1}),
+   '→ KV schwebend unwirksam (§ 177 I)',
+   'Widerruf des G (§ 178 S. 1) (–) ausgeschlossen, weil G den Mangel der Vertretungsmacht bei Vertragsschluss kannte',
+   ['Genehmigung durch S (§§ 177 I, 184 I) (+)',['gegenüber G erklärt (§ 177 II 1) (+)','innerhalb von zwei Wochen nach der Aufforderung (§ 177 II 2) (+) nach zwölf Tagen']],
+   'KV rückwirkend wirksam (+)']],
+ '<b>II.</b> und <b>III.</b> (+)','Ergebnis: Anspruch G gegen S aus § 433 II (+) i. H. v. 25 €']]]))}
+<div class="w" data-w="m2-sort-vertiefung"></div>`},
+
+{id:'m2-s12',part:'Abschluss',title:'Abschluss: Test, Checkliste und KI-Prompts',html:`
+<p class="lead">Teste dein Wissen zu LS 2, schätze dich mit der Checkliste ein und nutze die KI-Prompts, wo es noch hakt.</p>
+<div class="w" data-w="m2-quiz-final"></div>
+<div class="w" data-w="m2-qa-quick"></div>
+<div class="w" data-w="m2-check"></div>
+<div class="w" data-w="m2-prompts"></div>
+`}
+);
+
+/* ---------- Widgets LS 2 ---------- */
+W['m2-write-obersatz']={type:'write',cmp:'Hast du alle W-Fragen beantwortet, den Konjunktiv genutzt und dich auf den Primäranspruch beschränkt?',title:'Formuliere den Obersatz (Primäranspruch)',task:'<p>Formuliere den Obersatz für den Primäranspruch. Die 120 € Fahrtkosten bleiben vorerst außen vor.</p>',hint:'Muster: „[Wer] könnte gegen [wen] einen Anspruch auf [was] aus [Norm] haben.“ – Was will Herr Hurtig genau? Abnahme und Zahlung.',
+sol:'<div class="card" style="margin:0">Die Musikhaus Hurtig GmbH (H) könnte gegen die Stadt Neustadt (N) einen Anspruch auf Abnahme des Mischpultes „Roland XCV245“ und Zahlung des Kaufpreises aus § 433 II BGB haben.</div>'};
+
+W['m2-sort-ag']={type:'sort',title:'Anspruchsgrundlage oder nicht?',intro:'Entscheide: Enthält die Norm einen Appell an jemanden (Anspruch) – oder regelt sie etwas anderes?',
+cats:['Anspruchsgrundlage','keine Anspruchsgrundlage'],
+items:[
+{t:'§ 433 II BGB – Pflichten des Käufers',c:0,fb:'„Der Käufer ist verpflichtet …“ – klassischer Appell.'},
+{t:'§ 122 I BGB – Schadensersatz nach Anfechtung',c:0,fb:'„… hat … den Schaden zu ersetzen“.'},
+{t:'§ 823 I BGB – Schadensersatzpflicht',c:0,fb:'„… ist … zum Ersatz des daraus entstehenden Schadens verpflichtet.“'},
+{t:'§ 985 BGB – Herausgabeanspruch',c:0,fb:'„Der Eigentümer kann … die Herausgabe der Sache verlangen.“'},
+{t:'§ 179 I BGB – Haftung des Vertreters ohne Vertretungsmacht',c:0,fb:'„… ist dem anderen Teil … zur Erfüllung oder zum Schadensersatz verpflichtet“.'},
+{t:'§ 142 I BGB – Wirkung der Anfechtung',c:1,fb:'Die Anfechtung ist ein Gestaltungsrecht und eine rechtsvernichtende Einwendung – kein Anspruch.'},
+{t:'§ 437 Nr. 2 BGB – Rücktritt und Minderung',c:1,fb:'Rücktritt und Minderung sind Rechte, keine Ansprüche.'},
+{t:'§ 164 I BGB – Stellvertretung',c:1,fb:'Regelt, wann eine Erklärung für und gegen den Vertretenen wirkt.'},
+{t:'§ 145 BGB – Bindung an den Antrag',c:1,fb:'Regelt den Vertragsschluss, enthält keinen Anspruch.'}]};
+
+W['m2-sort-stufe']={type:'sort',title:'Auf welcher Stufe prüfst du das?',intro:'Ordne jede Einwendung der richtigen Stufe des Anspruchsaufbaus zu.',
+cats:['I. entstanden? (rechtshindernd)','II. untergegangen? (rechtsvernichtend)','III. durchsetzbar? (rechtshemmend)'],
+items:[
+{t:'Der Käufer ist sechs Jahre alt (§ 104 Nr. 1).',c:0,fb:'Geschäftsunfähigkeit verhindert, dass der Vertrag überhaupt wirksam wird.'},
+{t:'Der Grundstückskauf wurde nicht notariell beurkundet (§§ 311b, 125).',c:0,fb:'Formmangel – rechtshindernd.'},
+{t:'Beide Parteien wollten den Vertrag nur zum Schein (§ 117 I).',c:0,fb:'Scheingeschäft – nichtig von Anfang an.'},
+{t:'Die Stadt hat ihre Erklärung wirksam angefochten (§ 142 I).',c:1,fb:'Der Vertrag war entstanden und wird durch die Anfechtung rückwirkend vernichtet.'},
+{t:'Der Kaufpreis wurde bereits bezahlt (§ 362).',c:1,fb:'Erfüllung bringt den Anspruch zum Erlöschen.'},
+{t:'Der Anspruch ist verjährt und der Schuldner beruft sich darauf (§ 214 I).',c:2,fb:'Verjährung ist eine Einrede – der Anspruch besteht, ist aber nicht durchsetzbar.'}]};
+
+W['m2-sort-sv']={type:'sort',title:'Vertreter oder Bote?',intro:'Gibt die Person eine eigene WE ab (Vertreter) – oder überbringt sie nur eine fremde (Bote)?',
+cats:['Vertreter (eigene WE)','Bote (fremde WE)'],
+items:[
+{t:'Frau Carl vergleicht drei Angebote und bestellt das günstigste Mischpult.',c:0,fb:'Sie entscheidet selbst – eigener Entscheidungsspielraum.'},
+{t:'Ein Azubi soll beim Bäcker „genau zwölf Brötchen für die Sitzung“ holen.',c:1,fb:'Alles ist vorgegeben – er überbringt nur die Bestellung.'},
+{t:'F soll für N einen Strandkorb kaufen und darf das Modell frei auswählen.',c:0,fb:'Freie Auswahl = eigener Entscheidungsspielraum.'},
+{t:'Herr Peters soll für die Kollegin „15 Packeinheiten Kopierpapier“ bestellen.',c:1,fb:'Menge und Ware waren vorgegeben – Peters ist Bote. Übermittelt er falsch, gilt § 120 BGB.'},
+{t:'Lehrer L bucht für die Kursteilnehmer einen Flug und wählt Reisebüro und Verbindung selbst aus.',c:0,fb:'L hat Handlungsspielraum – er ist Vertreter.'}]};
+
+W['m2-quiz-sv']={type:'quiz',title:'Selbsttest: Stellvertretung',qs:[
+{q:'Frau Carl unterschreibt die Bestellung mit „i. A. Carl“ auf dem Briefkopf der Stadt. Welcher Prüfungspunkt ist damit erfüllt?',o:['Abgabe im fremden Namen – aus den Umständen ersichtlich','Generelle Zulässigkeit','Umfang der Vollmacht','Keine Einschränkung nach § 181'],a:0,e:'Briefkopf und „i. A.“ machen deutlich, dass sie für die Stadt handelt (Offenkundigkeitsprinzip, § 164 I 2 BGB).'},
+{q:'Der Bürgermeister erteilt Frau Carl durch Dienstanweisung eine Vollmacht für Verträge bis 10.000 €. Welche Vollmacht ist das?',o:['Innenvollmacht, § 167 I Alt. 1','Außenvollmacht, § 167 I Alt. 2','Gesetzliche Vollmacht nach § 86 I 2 NKomVG','Gar keine Vollmacht'],a:0,e:'Die Vollmacht wird gegenüber der Vertreterin selbst erteilt – Innenvollmacht.'},
+{q:'Wo prüfst du die Stellvertretung im Fall Lena?',o:['In der Annahme – denn die Stadt hat die Bestellung (Annahme) formuliert','Im Antrag der Firma Hurtig','Bei der Anfechtungserklärung','An allen drei Stellen'],a:0,e:'Die Stellvertretung wird dort geprüft, wo sie stattfindet – und nur einmal.'},
+{q:'Welches Rechtsgeschäft kann NICHT durch einen Vertreter vorgenommen werden?',o:['Ein Testament','Ein Kaufvertrag über ein Mischpult','Die Buchung eines Fluges','Die Bestellung von Kopierpapier'],a:0,e:'Das Testament ist höchstpersönlich (§ 2064 BGB).'},
+{q:'Frau Carl bestellt Bühnentechnik für 12.000 €. Welcher Prüfungspunkt ist problematisch?',o:['4 d Umfang der Vollmacht','2 WE des Vertreters','3 Abgabe im fremden Namen','1 Generelle Zulässigkeit'],a:0,e:'Ihre Vollmacht reicht nur bis 10.000 € – sie handelt insoweit ohne Vertretungsmacht (§§ 177 ff. BGB).'}]};
+
+W['m2-qa-sv']={type:'ext',title:'Stellvertretung',n:20,url:QA+'/quiz/46380',text:'Vertreter oder Bote, Offenkundigkeit, Vollmacht und Vertreter ohne Vertretungsmacht.'};
+W['m2-qa-anf']={type:'ext',title:'Anfechtung',n:20,url:QA+'/quiz/46382',text:'Anfechtungsgründe, Fristen, Erklärung und Rechtsfolgen.'};
+W['m2-qa-quick']={type:'ext',title:'Quick-Exam (10 Zufallsfragen)',n:10,url:QA+'/quick-exam',text:'Zehn zufällige Fragen aus dem ganzen Kurs – jetzt auch mit Stellvertretung und Anfechtung.'};
+
+W['m2-write-studienreise']={type:'write',cmp:'Hast du die Stellvertretung kleinschrittig (1–4 a–e) geprüft und auch die Frage beantwortet, ob L selbst zahlen muss?',title:'Lösungsskizze: Die Studienreise',task:'<p>Prüfe, ob A das Flugticket an F bezahlen muss. Erstelle eine Lösungsskizze. Prüfe anschließend kurz, ob F auch gegen L einen Anspruch hat.</p>',hint:'Ein Flug ist kein Kauf: Geschuldet wird ein Erfolg – die Beförderung. Anspruchsgrundlage ist deshalb § 631 I Hs. 2 BGB (Werkvertrag).',
+sol:TR([['F könnte gegen A einen Anspruch auf Zahlung des Flugtickets aus § 631 I Hs. 2 BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer Werkvertrag',['Einigung direkt zwischen F und A (–)','Einigung zwischen F und L (+)',
+   SV('L','A',{we:'(+) L wählt Reisebüro und Flug selbst aus',au:'(–)',um:'(+) Anmeldeliste mit den Namen der Teilnehmer',rg:'(+) Innenvollmacht durch Eintrag in die Anmeldeliste, § 167 I Alt. 1'}),
+   'Werkvertrag zwischen F und A (+)']],
+ '<b>II.</b> und <b>III.</b> (+)','Ergebnis: Anspruch F gegen A aus § 631 I Hs. 2 (+)',
+ 'Anspruch F gegen L (–): L hat als Vertreter gehandelt; seine Erklärung wirkt nur für und gegen A (§ 164 I 1).']]])};
+
+W['m2-sort-anf']={type:'sort',title:'Welcher Anfechtungsgrund liegt vor?',intro:'Ordne jeden Fall dem passenden Anfechtungsgrund zu.',
+cats:['Inhaltsirrtum § 119 I Alt. 1','Erklärungsirrtum § 119 I Alt. 2','Eigenschaftsirrtum § 119 II','Übermittlung § 120','Täuschung/Drohung § 123','kein Anfechtungsgrund'],
+items:[
+{t:'Frau Carl tippt „XCV245“ statt „XCV345“.',c:1,fb:'Vertippt – sie wollte diese Erklärung so nicht abgeben.'},
+{t:'Herr Droste bestellt „ein Dutzend“ Tonnen und meint sechs.',c:0,fb:'Er sagt, was er sagen will, irrt aber über die Bedeutung.'},
+{t:'Die Stadt kauft ein Gemälde, das sie für ein Werk eines anderen Malers hält.',c:2,fb:'Die Urheberschaft ist eine verkehrswesentliche Eigenschaft.'},
+{t:'Ein Bote bestellt 50 statt der aufgetragenen 15 Packungen.',c:3,fb:'Unrichtige Übermittlung durch einen Boten.'},
+{t:'Der Händler hat den Tacho von 360.000 auf 60.000 km zurückgedreht.',c:4,fb:'Arglistige Täuschung, § 123 I Alt. 1.'},
+{t:'Die Stadt kauft Stühle und merkt später, dass ein anderer Händler sie günstiger anbietet.',c:5,fb:'Irrtum über den Marktwert ist ein unbeachtlicher Motivirrtum.'},
+{t:'N gefällt der gelieferte Strandkorb nicht mehr.',c:5,fb:'Reiner Motivirrtum – kein Anfechtungsgrund.'}]};
+
+W['m2-quiz-anf']={type:'quiz',title:'Selbsttest: Anfechtung',qs:[
+{q:'Was ist die Rechtsfolge einer wirksamen Anfechtung?',o:['Das Rechtsgeschäft ist von Anfang an nichtig (§ 142 I).','Das Rechtsgeschäft ist ab der Anfechtung unwirksam.','Das Rechtsgeschäft ist schwebend unwirksam.','Der Vertrag wird angepasst.'],a:0,e:'Die Anfechtung wirkt zurück: „als von Anfang an nichtig anzusehen“.'},
+{q:'Innerhalb welcher Frist muss wegen eines Erklärungsirrtums angefochten werden?',o:['Unverzüglich, d. h. ohne schuldhaftes Zögern (§ 121 I)','Innerhalb eines Jahres (§ 124 I)','Innerhalb von zwei Wochen','Innerhalb von drei Jahren'],a:0,e:'Bei §§ 119, 120 gilt § 121 I: unverzüglich nach Kenntnis.'},
+{q:'Innerhalb welcher Frist muss wegen arglistiger Täuschung angefochten werden?',o:['Innerhalb eines Jahres ab Entdeckung der Täuschung (§ 124)','Unverzüglich (§ 121 I)','Innerhalb von zwei Wochen','Gar nicht – der Vertrag ist automatisch nichtig'],a:0,e:'§ 124 I, II 1 BGB: ein Jahr ab Entdeckung der Täuschung bzw. Ende der Zwangslage.'},
+{q:'Frau Carl sagt am Telefon: „Ich will das Mischpult nicht mehr haben.“ Reicht das als Anfechtungserklärung?',o:['Ja – das Wort „anfechten“ muss nicht fallen, wenn klar ist, dass sie das Geschäft wegen des Irrtums nicht gelten lassen will.','Nein, die Anfechtung muss schriftlich erfolgen.','Nein, das Wort „anfechten“ ist zwingend.','Nein, sie hätte gegenüber dem Großhändler anfechten müssen.'],a:0,e:'Die Erklärung wird ausgelegt (§ 133 BGB); entscheidend ist, dass der Wille zur Beseitigung erkennbar ist.'},
+{q:'Gegenüber wem muss bei einem Vertrag angefochten werden?',o:['Gegenüber dem Vertragspartner (§ 143 II)','Gegenüber dem Gericht','Gegenüber dem eigenen Vorgesetzten','Gegenüber dem Notar'],a:0,e:'Anfechtungsgegner ist beim Vertrag der andere Teil.'},
+{q:'Welcher Prüfungspunkt verlangt, dass der Irrtum für die Abgabe der WE ursächlich war?',o:['Kausalität','Anfechtungsgegner','Anfechtungsfrist','Ausschluss nach § 144'],a:0,e:'Kausal ist, was nicht hinweggedacht werden kann, ohne dass der konkrete Erfolg entfiele.'}]};
+
+W['m2-sort-skizze']={type:'sort',title:'Erst selbst entscheiden: (+) oder (–)?',intro:'Entscheide für jeden Prüfungspunkt, ob er im Fall „Lena muss schweigen“ erfüllt ist.',
+cats:['erfüllt (+)','nicht erfüllt (–)'],
+items:[
+{t:'Antrag der Firma Hurtig durch den Katalog',c:1,fb:'Kein bestimmter Vertragspartner, kein Rechtsbindungswille – invitatio ad offerendum.'},
+{t:'Antrag der Stadt durch die Anfrage vom 31.05.',c:1,fb:'Kein Preis, die Stadt bittet um ein Angebot.'},
+{t:'Antrag der Firma Hurtig durch das Angebot vom 02.06.',c:0,fb:'Alle wesentlichen Bestandteile; die Stadt muss nur noch auswählen.'},
+{t:'Stellvertretung: Abgabe im fremden Namen durch Frau Carl',c:0,fb:'Aus den Umständen ersichtlich: Briefkopf der Stadt und „i. A.“.'},
+{t:'Stellvertretung: Umfang der Vollmacht',c:0,fb:'4.000 € netto abzüglich Rabatt liegen unter 10.000 €.'},
+{t:'Annahme: vorbehaltlose Zustimmung',c:0,fb:'„Zu den Bedingungen Ihres Angebotes“.'},
+{t:'Anfechtungsgrund: Erklärungsirrtum',c:0,fb:'Vertippt: XCV245 statt XCV345.'},
+{t:'Anfechtungsfrist (§ 121 I)',c:0,fb:'Fehler am 10.06. erkannt, noch am selben Tag angerufen.'},
+{t:'Anspruch nicht untergegangen',c:1,fb:'Die wirksame Anfechtung vernichtet den Vertrag – der Anspruch ist untergegangen.'}]};
+
+W['m2-write-g1']={type:'write',title:'Etappe 1: Obersatz und Antrag',task:'<p>Schreibe den Obersatz, die Hinleitung zu Stufe I und prüfe die drei möglichen Anträge (Katalog, Anfrage, Angebot) sowie den Zugang des Antrags.</p>',hint:'Die Antragsdefinition schreibst du nur einmal aus. Bei Katalog und Anfrage genügt es, die fehlenden Merkmale zu benennen.',sol:GUT_L1};
+W['m2-write-g2']={type:'write',title:'Etappe 2: Annahme mit Stellvertretung',task:'<p>Leite zur Stellvertretung über und prüfe sie kleinschrittig (1–4 a–e). Prüfe dann die Annahme (vorbehaltlose Zustimmung, Annahmefrist) und ihren Zugang.</p>',hint:'Nutze die Überleitung: „Eine Willenserklärung der N liegt nicht vor. Jedoch könnte …“ – und prüfe dann jeden Punkt des Schemas.',sol:GUT_L2};
+W['m2-write-g3']={type:'write',title:'Etappe 3: Anfechtung und Ergebnis',task:'<p>Prüfe unter Stufe II, ob der Anspruch durch Anfechtung untergegangen ist, und formuliere das Ergebnis.</p>',hint:'Die Stellvertretung prüfst du bei der Anfechtungserklärung nicht noch einmal.',sol:GUT_L3};
+
+W['m2-sort-gruppen']={type:'sort',title:'Ist die Anfechtung durchgegangen?',intro:'Ordne die Fälle aus der Gruppenarbeit zu.',
+cats:['Anfechtung wirksam – kein Anspruch','Anfechtung scheitert – Anspruch besteht'],
+items:[
+{t:'<b>Fall A:</b> Sitzsäcke – Erklärung erst 20 Tage nach Kenntnis',c:1,fb:'Nicht unverzüglich (§ 121 I).'},
+{t:'<b>Fall B:</b> Ein Dutzend Kies',c:0,fb:'Inhaltsirrtum, rechtzeitig angefochten.'},
+{t:'<b>Fall C:</b> Springpferde – „Rücktritt“ am selben Tag',c:0,fb:'Als Anfechtung wegen Eigenschaftsirrtums auszulegen.'},
+{t:'<b>Fall D:</b> Kopierpapier',c:0,fb:'Übermittlungsirrtum durch den Boten, rechtzeitig angefochten.'},
+{t:'<b>Fall E:</b> Tachostand',c:0,fb:'Arglistige Täuschung, Frist § 124 gewahrt.'},
+{t:'<b>Fall F:</b> Der Bulli',c:1,fb:'Bisher keine Anfechtungserklärung – sie ist aber innerhalb der Jahresfrist noch möglich.'}]};
+
+W['m2-quiz-122']={type:'quiz',title:'Selbsttest: § 122 BGB',qs:[
+{q:'Was ersetzt § 122 I BGB?',o:['Den Vertrauensschaden, höchstens bis zur Höhe des Erfüllungsinteresses','Immer den vollen Kaufpreis','Nur den entgangenen Gewinn','Nichts – die Anfechtung beseitigt alle Ansprüche'],a:0,e:'Negatives Interesse, begrenzt durch das positive Interesse.'},
+{q:'Die Stadt ficht wegen arglistiger Täuschung des Händlers an. Muss sie ihm nach § 122 Schadensersatz leisten?',o:['Nein – § 122 gilt nur bei §§ 118, 119, 120.','Ja, immer.','Ja, aber nur die Hälfte.','Nur, wenn der Händler es verlangt.'],a:0,e:'Wer täuscht oder droht, wird nicht geschützt.'},
+{q:'Wann ist der Anspruch nach § 122 II ausgeschlossen?',o:['Wenn der Geschädigte den Anfechtungsgrund kannte oder kennen musste','Wenn der Schaden unter 100 € liegt','Wenn die Anfechtung telefonisch erklärt wurde','Wenn der Anfechtende eine Behörde ist'],a:0,e:'Wer den Irrtum erkannt hat oder hätte erkennen müssen, verdient kein Vertrauen.'},
+{q:'Welche Kosten von Herrn Hurtig sind ein Vertrauensschaden?',o:['Die Fahrtkosten nach Kassel (120 €)','Der volle Kaufpreis','Der Gewinn aus einem anderen Geschäft, das er gar nicht geplant hatte','Die Kosten seines Telefonanschlusses'],a:0,e:'Die Fahrt hat er nur gemacht, weil er auf die Bestellung vertraut hat.'}]};
+
+W['m2-write-sek-skizze']={type:'write',cmp:'Hast du alle Voraussetzungen des § 122 BGB geprüft, auch § 122 II und die Begrenzung durch das Erfüllungsinteresse?',title:'Lösungsskizze zum Sekundäranspruch',task:'<p>Erstelle eine Lösungsskizze: Hat die Firma Hurtig einen Anspruch auf Ersatz der 120 € Fahrtkosten?</p>',hint:'Die wirksame Anfechtung musst du nicht noch einmal prüfen – verweise auf deine Prüfung des Primäranspruchs.',sol:SKIZZE_SEK};
+W['m2-write-sek-gut']={type:'write',cmp:'Steht der Obersatz im Konjunktiv? Hast du bei Schaden und Kausalität die 4 Schritte vollständig genutzt?',title:'Gutachten zum Sekundäranspruch',task:'<p>Formuliere das Gutachten zum Sekundäranspruch aus § 122 I BGB.</p>',hint:'Schwerpunkt ist der Schaden: Definiere Vertrauensschaden und Erfüllungsinteresse und subsumiere die 120 €.',sol:GUT_SEK};
+
+W['m2-write-vermerk']={type:'write',cmp:'Steht jedes Ergebnis am Anfang (Urteilsstil)? Hast du alle drei Fragen beantwortet – auch die nach dem Konzert?',title:'Vermerk an Frau Carl (Urteilsstil)',task:'<p>Schreibe einen Vermerk an den FD Kultur, der alle drei Fragen von Frau Carl beantwortet.</p>',hint:'Für das Konzert: Wurde das XCV345 schon wirksam bestellt? Reicht die Bewilligung von 8.000 € für das XCV345? Darf Frau Carl selbst bestellen?',sol:VERMERK_LENA};
+
+W['m2-quiz-177']={type:'quiz',title:'Selbsttest: Vertreter ohne Vertretungsmacht',qs:[
+{q:'Was gilt für einen Vertrag, den jemand ohne Vertretungsmacht im fremden Namen schließt?',o:['Er ist schwebend unwirksam (§ 177 I).','Er ist von Anfang an nichtig.','Er bindet den Vertreter persönlich als Vertragspartner.','Er ist voll wirksam.'],a:0,e:'Die Wirksamkeit hängt von der Genehmigung des Vertretenen ab.'},
+{q:'Der Vertragspartner fordert den Vertretenen zur Genehmigung auf. Dieser schweigt drei Wochen lang. Folge?',o:['Die Genehmigung gilt als verweigert (§ 177 II 2).','Die Genehmigung gilt als erteilt.','Der Vertrag bleibt unbegrenzt in der Schwebe.','Der Vertreter muss genehmigen.'],a:0,e:'Nach zwei Wochen gilt Schweigen als Verweigerung.'},
+{q:'Der Vertragspartner wusste von Anfang an, dass der Vertreter keine Vertretungsmacht hat. Kann er den Vertrag widerrufen?',o:['Nein (§ 178 S. 1 Hs. 2).','Ja, jederzeit.','Ja, aber nur schriftlich.','Ja, innerhalb eines Jahres.'],a:0,e:'Wer den Mangel kannte, ist nicht schutzwürdig.'},
+{q:'Der Vertreter wusste nicht, dass ihm die Vertretungsmacht fehlt. Was schuldet er dem Vertragspartner?',o:['Den Vertrauensschaden, höchstens das Erfüllungsinteresse (§ 179 II)','Nach Wahl Erfüllung oder Schadensersatz (§ 179 I)','Nichts','Eine Vertragsstrafe'],a:0,e:'§ 179 I gilt nur, wenn der Vertreter den Mangel kannte.'}]};
+
+W['m2-write-terrier1']={type:'write',title:'Frage ①: Hätte Z den Terrier übergeben müssen?',task:'<p>Prüfe kurz, ob G gegen Z einen Anspruch auf Übergabe und Übereignung von „Tony“ aus § 433 I 1 BGB hat.</p>',hint:'Hat X mit Vertretungsmacht gehandelt? Was folgt aus § 177 I, wenn Z nicht genehmigt?',
+sol:TR([['G könnte gegen Z einen Anspruch auf Übergabe und Übereignung des Terriers aus § 433 I 1 BGB haben.',[
+ ['<b>I. Anspruch entstanden?</b> – wirksamer KV',['eine WE des Z liegt nicht vor → Stellvertretung prüfen',
+  SV('X','Z',{au:'(+) „im Namen des Z“',um:'(+)',rg:'(–) Z hat X nicht beauftragt',stop:1}),
+  '→ KV schwebend unwirksam (§ 177 I)','Genehmigung durch Z (–) er verweigert die Übereignung','KV endgültig unwirksam (–)']],
+ 'Ergebnis: Anspruch G gegen Z (–) – Z musste den Terrier nicht übergeben.']]])};
+W['m2-write-terrier2']={type:'write',cmp:'Hast du erkannt, dass X den Mangel nicht kannte (§ 179 II), und die Begrenzung durch das Erfüllungsinteresse berechnet?',title:'Frage ②: Ersatz der Fahrtkosten?',task:'<p>Erstelle eine Lösungsskizze: Hat G gegen X einen Anspruch auf Ersatz der Fahrtkosten von 60 €?</p>',hint:'Rechne beide Interessen aus: Was hätte G, wenn er nie von dem Vertrag gehört hätte? Was hätte er, wenn der Vertrag erfüllt worden wäre?',sol:SK_TERRIER};
+
+W['m2-sort-vertiefung']={type:'sort',title:'Kurzcheck: Anspruch (+) oder (–)?',intro:'Wie gehen die Vertiefungsfälle aus? Ordne zu.',
+cats:['Anspruch (+)','Anspruch (–)'],
+items:[
+{t:'<b>Ü1 Fall 1:</b> Strandkorb – N gefällt die Farbe nicht',c:0,fb:'Motivirrtum, kein Anfechtungsgrund.'},
+{t:'<b>Ü1 Fall 2:</b> In Law We Trust – Genehmigung nach drei Wochen',c:1,fb:'Zwei-Wochen-Frist des § 177 II 2 abgelaufen.'},
+{t:'<b>Ü1 Fall 3:</b> Geburtstagsgeld',c:1,fb:'Der Kauf ist von § 110 nicht gedeckt.'},
+{t:'<b>Ü1 Fall 4:</b> Feuerwehrwagen – Motortausch verlangt',c:0,fb:'Bestätigung schließt die Anfechtung aus (§ 144 I).'},
+{t:'<b>Ü2 Fall 1:</b> Wärmflasche für 120 €',c:0,fb:'Neuer Antrag über 120 € wurde angenommen.'},
+{t:'<b>Ü2 Fall 2:</b> Roller auf Raten',c:1,fb:'Genehmigung zu spät (§ 108 II 2).'},
+{t:'<b>Ü2 Fall 3:</b> Grundstück für 120.000 €',c:0,fb:'Formmangel durch Auflassung und Eintragung geheilt.'},
+{t:'<b>Zusatz:</b> I Survived Law Studies',c:0,fb:'Widerruf ausgeschlossen, Genehmigung rechtzeitig.'}]};
+
+W['m2-quiz-final']={type:'quiz',title:'Abschlusstest LS 2',qs:[
+{q:'Auf welcher Stufe des Anspruchsaufbaus prüfst du die Anfechtung?',o:['II. Anspruch nicht untergegangen?','I. Anspruch entstanden?','III. Anspruch durchsetzbar?','Gar nicht – sie ist kein Teil des Anspruchsaufbaus.'],a:0,e:'Die Anfechtung ist eine rechtsvernichtende Einwendung.'},
+{q:'Welche Norm ist KEINE Anspruchsgrundlage?',o:['§ 142 I BGB','§ 433 II BGB','§ 122 I BGB','§ 179 I BGB'],a:0,e:'§ 142 I regelt die Wirkung der Anfechtung.'},
+{q:'Wo prüfst du die Stellvertretung der Stadt?',o:['Dort, wo sie stattfindet – und nur einmal','Immer im Antrag','Immer in der Annahme und bei der Anfechtung','Gar nicht, sie kann immer angenommen werden'],a:0,e:'Nur auf Seiten der Stadt, dort, wo sie vorkommt.'},
+{q:'Ein Bote übermittelt eine Erklärung falsch. Welche Norm ist einschlägig?',o:['§ 120 BGB','§ 119 I Alt. 2 BGB','§ 123 I BGB','§ 177 I BGB'],a:0,e:'Unrichtige Übermittlung durch einen Boten.'},
+{q:'Der Käufer irrt über den Marktwert der Kaufsache. Kann er anfechten?',o:['Nein, das ist ein unbeachtlicher Motivirrtum.','Ja, nach § 119 II.','Ja, nach § 119 I Alt. 1.','Ja, nach § 123.'],a:0,e:'Der Wert selbst ist keine verkehrswesentliche Eigenschaft.'},
+{q:'Wie lange darf sich die Stadt nach Entdeckung eines Erklärungsirrtums mit der Anfechtung Zeit lassen?',o:['Gar nicht – unverzüglich, ohne schuldhaftes Zögern','Ein Jahr','Zwei Wochen','Bis zur Lieferung'],a:0,e:'§ 121 I BGB.'},
+{q:'Wer nach § 119 BGB anficht, muss dem Vertragspartner …',o:['… den Vertrauensschaden ersetzen, höchstens bis zum Erfüllungsinteresse (§ 122 I).','… den vollen Kaufpreis zahlen.','… nichts ersetzen.','… eine Vertragsstrafe zahlen.'],a:0,e:'Das ist der Sekundäranspruch im Fall Lena.'},
+{q:'Ein Vertreter ohne Vertretungsmacht kannte den Mangel. Was kann der Vertragspartner verlangen?',o:['Nach seiner Wahl Erfüllung oder Schadensersatz (§ 179 I)','Nur den Vertrauensschaden','Nichts','Nur die Rückgabe der Ware'],a:0,e:'Wer bewusst ohne Vertretungsmacht handelt, haftet voll.'}]};
+
+W['m2-check']={type:'check',title:'Checkliste: Was habe ich nach „Lena muss schweigen“ gelernt?',intro:'Schätze dich ehrlich ein. „Vage“ oder „fehlt“? Dann nutze die Links zu den Abschnitten oder die KI-Prompts unten.',
+items:['Ich erkenne an der Aufgabenstellung, ob ein Anspruch zu prüfen ist.',
+'Ich erkenne eine Anspruchsgrundlage am Appell im Paragrafen.',
+'Ich ordne Einwendungen den drei Stufen des Anspruchsaufbaus zu.',
+'Ich leite im Gutachten richtig zur Stellvertretung über.',
+'Ich prüfe die Stellvertretung kleinschrittig (1–4 a–e) – nur auf Seiten der Stadt und nur einmal.',
+'Ich unterscheide Vertreter und Bote.',
+'Ich unterscheide die sechs Anfechtungsgründe und erkenne den Motivirrtum.',
+'Ich prüfe die Anfechtung vollständig, einschließlich Kausalität, Frist und Ausschluss.',
+'Ich prüfe den Schadensersatzanspruch aus § 122 BGB und unterscheide negatives und positives Interesse.',
+'Ich weiß, was bei einem Vertreter ohne Vertretungsmacht gilt (§§ 177–179 BGB).',
+'Ich schreibe einen Vermerk im Urteilsstil, der alle Fragen des Fachdienstes beantwortet.']};
+
+W['m2-prompts']={type:'prompts',title:'KI-Lernprompts zu LS 2',items:[
+{t:'Sokratischer Tutor: Stellvertretung',when:'Wenn das Prüfschema der Stellvertretung noch wackelt',p:`Du bist ein sokratischer Tutor für Zivilrecht. Ich bin Auszubildende/r zur/zum Verwaltungsfachangestellten (1. Ausbildungsjahr, Niedersachsen, Lernfeld 4).
+Thema: Stellvertretung (§§ 164 ff. BGB) mit diesem Prüfschema: 1 Generelle Zulässigkeit, 2 WE des Vertreters (Abgrenzung zum Boten), 3 Abgabe im fremden Namen (ausdrücklich / aus den Umständen), 4 Vertretungsmacht: a Vollmacht erteilt (gesetzlich / rechtsgeschäftlich, Innen- oder Außenvollmacht), b nicht nichtig, c nicht erloschen, d Umfang, e keine Einschränkung (§ 181).
+Erkläre mir nichts vorab. Stelle mir nacheinander kurze Fälle aus einer Stadtverwaltung, an denen ich die Punkte selbst prüfe. Gib Hinweise, wenn ich falsch liege, und verrate die Lösung erst nach meinem zweiten Versuch.`},
+{t:'Anfechtungsgrund-Training',when:'Zum Üben der sechs Anfechtungsgründe',p:`Erstelle mir zehn sehr kurze Fälle (je 2–3 Sätze) aus dem Alltag einer Kommunalverwaltung, in denen jemand seine Erklärung loswerden will. Mische Inhaltsirrtum, Erklärungsirrtum, Eigenschaftsirrtum, Übermittlungsirrtum, arglistige Täuschung, widerrechtliche Drohung und reine Motivirrtümer.
+Ich nenne zu jedem Fall den Anfechtungsgrund mit Norm und die Anfechtungsfrist. Bewerte meine Antwort erst, nachdem ich geantwortet habe, und erkläre kurz, warum.`},
+{t:'Feedback zu meinem Gutachten',when:'Bevor du dein Gutachten abgibst',p:`Ich habe ein Gutachten zu einem Kaufpreisanspruch aus § 433 II BGB geschrieben (Schwerpunkte: Stellvertretung in der Annahme und Anfechtung wegen Erklärungsirrtums). Bitte prüfe es wie eine Lehrkraft:
+1. Steht der Obersatz im Konjunktiv und beantwortet er alle W-Fragen?
+2. Nutze ich in jedem Prüfungspunkt die vier Schritte (Voraussetzung, Definition, Subsumtion, Ergebnis)?
+3. Prüfe ich die Stellvertretung vollständig (1–4 a–e) und nur einmal?
+4. Prüfe ich die Anfechtung vollständig (Grund, Kausalität, Erklärung mit Abgabe und Zugang, Gegner, Frist, Ausschluss)?
+Schreibe mein Gutachten NICHT neu. Nenne mir zu jedem Punkt eine konkrete Stelle, die ich verbessern sollte.
+Mein Gutachten: [hier einfügen]`},
+{t:'Neuer Übungsfall im Stil von LS 2',when:'Zum Üben nach dem Fall „Lena muss schweigen“',p:`Erstelle mir einen neuen Übungsfall aus einer Stadtverwaltung in Niedersachsen: Eine Fachdienstleitung bestellt mit Vollmacht des Bürgermeisters bei einem Händler und macht dabei einen Fehler. Der Händler verlangt den Kaufpreis und Ersatz von Aufwendungen.
+Gib mir den Sachverhalt als kurzen Vermerk mit Daten. Hinweis auf dem Deckblatt: Die Stellvertretung beim Händler kann angenommen werden.
+Gib mir die Lösung erst, wenn ich dir meine Lösungsskizze schicke – dann vergleiche sie Punkt für Punkt.`}]};
+
+GOALS.m2=[
+{id:'g2-1',t:'den Sachverhalt erfassen und erkennen, welche Fragen Ansprüche betreffen (Primär- und Sekundäranspruch).',link:'m2-s1'},
+{id:'g2-2',t:'Anspruchsgrundlagen erkennen und Einwendungen den drei Stufen des Anspruchsaufbaus zuordnen.',link:'m2-s2'},
+{id:'g2-3',t:'die Stellvertretung kleinschrittig prüfen und Vertreter und Bote unterscheiden.',link:'m2-s3'},
+{id:'g2-4',ex:true,t:'die Stellvertretung am Fall „Die Studienreise“ anwenden. <span class="tag">Übung</span>',link:'m2-s3x'},
+{id:'g2-5',t:'die Anfechtungsgründe unterscheiden und die Anfechtung vollständig prüfen.',link:'m2-s4'},
+{id:'g2-6',t:'zum Fall „Lena muss schweigen“ eine Lösungsskizze und ein Gutachten zum Primäranspruch erstellen.',link:'m2-s5'},
+{id:'g2-7',t:'in der Gruppenarbeit einen Anfechtungsfall lösen und präsentieren.',link:'m2-s7'},
+{id:'g2-8',t:'den Schadensersatzanspruch nach § 122 BGB prüfen und negatives und positives Interesse unterscheiden.',link:'m2-s8'},
+{id:'g2-9',t:'das Ergebnis in einem Vermerk für den Fachdienst aufbereiten.',link:'m2-s9'},
+{id:'g2-10',t:'die Rechtsfolgen der Vertretung ohne Vertretungsmacht (§§ 177–179 BGB) anwenden.',link:'m2-s10'},
+{id:'g2-11',t:'mein Wissen an Vertiefungsfällen anwenden und meinen Lernstand reflektieren.',link:'m2-s12'}];
+
+const MODULES=[M0,M1,M2,
 {id:'m3',short:'LS 3 · Autokauf',title:'Lernsituation 3 · „Autokauf“',released:false,teaser:'Folgt nach Freigabe'},
 {id:'m4',short:'LS 4 · Drucker',title:'Lernsituation 4 · „Drucker“',released:false,teaser:'Folgt nach Freigabe'}];
 
@@ -940,7 +1717,7 @@ function renderNav(cur){
     if(!m.released){h+=`<div class="navmod locked"><button title="Wird von deiner Lehrkraft freigeschaltet">🔒 <span>${m.short}</span></button></div>`;return;}
     const p=Math.round(modProgress(m)*100);
     h+=`<div class="navmod ${isCur?'open active':''}"><button onclick="toggleMod(this,'${m.sections[0].id}')">${m.icon} <span>${m.short}</span><span class="pct">${p}%</span></button><div class="navsub">`;
-    m.sections.forEach(s=>{h+=`<button class="navlink ${s.id===cur?'cur':''} ${S.read[s.id]?'done':''} ${s.exkurs?'exk-nav':''}" onclick="go('${s.id}')"><span class="dot"></span>${s.exkurs?'<span><small class="exk-s">Exkurs</small><br>'+s.title+'</span>':s.title}</button>`;});
+    let lastPart='';m.sections.forEach(s=>{if(s.part&&s.part!==lastPart){lastPart=s.part;h+=`<div class="navpart">${s.part}</div>`;}h+=`<button class="navlink ${s.id===cur?'cur':''} ${S.read[s.id]?'done':''} ${s.exkurs?'exk-nav':''}" onclick="go('${s.id}')"><span class="dot"></span>${s.exkurs?'<span><small class="exk-s">Exkurs</small><br>'+s.title+'</span>':s.title}</button>`;});
     h+='</div></div>';
   });
   document.getElementById('nav').innerHTML=h;
@@ -956,7 +1733,7 @@ function route(){
   else if(id==='ziele'){c.innerHTML=renderGoals();renderNav('ziele');}
   else{const f=findSec(id);if(!f){location.hash='start';return;}
     const {m,i,s}=f;const prev=m.sections[i-1],next=m.sections[i+1];
-    c.innerHTML=`<div class="crumb">${m.title} · Abschnitt ${i+1} von ${m.sections.length}</div><h1>${s.exkurs?'<span class="exk">Exkurs</span>':''}${s.title}</h1>${s.html}
+    c.innerHTML=`<div class="crumb">${m.title}${s.part?' · '+s.part:''} · Abschnitt ${i+1} von ${m.sections.length}</div><h1>${s.exkurs?'<span class="exk">Exkurs</span>':''}${s.title}</h1>${s.html}
     <div class="readbar ${S.read[s.id]?'done':''}" id="rb"><div><b>${S.read[s.id]?'✓ Abschnitt erledigt':'Fertig mit diesem Abschnitt?'}</b><div class="mini">Markiere den Abschnitt, wenn du ihn durchgearbeitet hast – das zählt für dein Dashboard.</div></div>
     <button class="btn ${S.read[s.id]?'sec':'teal'}" onclick="markRead('${s.id}')">${S.read[s.id]?'Markierung entfernen':'Als erledigt markieren'}</button></div>
     <div class="pager">${prev?`<button class="btn sec" onclick="go('${prev.id}')">← ${prev.title}</button>`:'<span></span>'}${next?`<button class="btn" onclick="go('${next.id}')">${next.title} →</button>`:`<button class="btn" onclick="go('start')">Zum Dashboard →</button>`}</div>`;
